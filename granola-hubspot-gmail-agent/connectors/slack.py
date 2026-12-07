@@ -25,7 +25,7 @@ class SlackConnector:
             )
             data = result.data or {}
             # Slack reports errors such as missing_scope or not_in_channel inside a 2xx response.
-            if not data.get("ok"):
+            if data.get("ok") is False:
                 logger.error(f"Slack refused the post: {data.get('error', 'unknown error')}")
                 return None
             ts = data.get("ts")
