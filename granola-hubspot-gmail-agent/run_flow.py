@@ -104,16 +104,8 @@ def main() -> int:
                     info["company"], info["deal_name"], info["deal_stage"], info["amount"]
                 )
 
-                action_str = "\n".join(f"• {a}" for a in info["action_items"])
-                try:
-                    hubspot.update_deal(
-                        deal_id,
-                        {
-                            "dealstage": info["deal_stage"],
-                        },
-                    )
-                except Exception as e:
-                    logger.debug(f"Could not update deal properties: {e}")
+                if not hubspot.update_deal_stage(deal_id, info["deal_stage"]):
+                    logger.error(f"Deal {deal_id}: stage not updated to {info['deal_stage']}")
 
                 processed.append({**m, **info, "deal_id": deal_id, "deal_name": deal_name})
 

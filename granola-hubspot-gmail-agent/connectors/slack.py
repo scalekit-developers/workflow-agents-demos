@@ -15,17 +15,21 @@ class SlackConnector:
         self.connection_name = connection_name
 
     def send_message(self, channel: str, text: str) -> Optional[str]:
-        """Post a message to a Slack channel. Returns message timestamp."""
+        """Post a message to a Slack channel. Returns the message timestamp, or None on failure."""
         try:
             result = self.actions.execute_tool(
-                tool_name="slack_send_message",
+                tool_name="slack_send_rich_message",
                 identifier=self.user_id,
                 connection_name=self.connection_name,
                 tool_input={"channel": channel, "text": text},
             )
-            ts = (result.data or {}).get("timestamp", "")
-            if ts:
-                logger.info(f"Posted to Slack (ts={ts})")
+            data = result.data or {}
+            # Slack reports errors such as missing_scope or not_in_channel inside a 2xx response.
+            if not data.get("ok"):
+                logger.error(f"Slack refused the post: {data.get('error', 'unknown error')}")
+                return None
+            ts = data.get("ts")
+            logger.info(f"Posted to Slack (ts={ts})")
             return ts
         except Exception as e:
             logger.error(f"Failed to post to Slack: {e}")

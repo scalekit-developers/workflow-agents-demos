@@ -22,7 +22,7 @@ def _check(actions: Any, connection_name: str, app_name: str, identifier: str) -
 
     status = resp.connected_account.status
     if status == "ACTIVE":
-        logger.info(f"{connection_name} ({identifier}): ACTIVE")
+        logger.info(f"{connection_name}: ACTIVE")
         return None
 
     link = actions.get_authorization_link(

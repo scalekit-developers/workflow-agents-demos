@@ -49,17 +49,14 @@ class HubSpotConnector:
             logger.error(f"Failed to create deal: {e}")
             return None
 
-    def update_deal(self, deal_id: str, properties: dict) -> bool:
-        """Update an existing deal in HubSpot."""
+    def update_deal_stage(self, deal_id: str, stage: str) -> bool:
+        """Set an existing deal's stage in HubSpot."""
         try:
             self.actions.execute_tool(
                 tool_name="hubspot_deal_update",
                 identifier=self.user_id,
                 connection_name=self.connection_name,
-                tool_input={
-                    "deal_id": deal_id,
-                    "properties": properties,
-                },
+                tool_input={"deal_id": deal_id, "dealstage": stage},
             )
             logger.debug(f"Updated deal {deal_id}")
             return True

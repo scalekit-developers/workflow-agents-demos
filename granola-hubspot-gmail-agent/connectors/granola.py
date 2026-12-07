@@ -17,13 +17,13 @@ class GranolaConnector:
         self.connection_name = connection_name
 
     def list_meetings(self, limit: int = 3) -> list[dict]:
-        """Fetch recent meetings from Granola."""
+        """Fetch recent meetings (the tool's default range, the last 30 days), first `limit` only."""
         try:
             result = self.actions.execute_tool(
                 tool_name="granolamcp_list_meetings",
                 identifier=self.user_id,
                 connection_name=self.connection_name,
-                tool_input={"limit": limit},
+                tool_input={},
             )
             meetings_text = "".join(
                 c.get("text", "")
@@ -35,7 +35,7 @@ class GranolaConnector:
             return [
                 {"id": mid, "title": title}
                 for mid, title in zip(meeting_ids, meeting_titles)
-            ]
+            ][:limit]
         except Exception as e:
             logger.error(f"Failed to list meetings: {e}")
             return []
