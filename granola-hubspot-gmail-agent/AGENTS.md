@@ -2,10 +2,17 @@
 
 Python agent: reads recent Granola meeting notes, creates or updates a HubSpot deal, creates a Gmail **draft** follow-up, and posts a summary to Slack. Scalekit holds every OAuth token. Entry point: `run_flow.py`.
 
-## Rules for coding agents
-- Set up with Scalekit's skill: `npx skills add scalekit-inc/authstack --skill setup-agentkit`, then read `.agents/skills/setup-agentkit/SKILL.md`. Use it for credentials and connections only, and don't move on to `integrate-agentkit`: the code is already written.
-- Ask the developer for every credential, identifier and channel ID. Never invent one, never print a secret, never commit `.env`.
-- Don't edit code to get past a failure. Report the printed step to the developer.
+## How to run this example
+1. Install Scalekit's setup skill: `npx skills add scalekit-inc/authstack --skill setup-agentkit`, then read `.agents/skills/setup-agentkit/SKILL.md`. This example's code is complete, so the skill's part is the dashboard: where the API credentials live, and how to set up the connections below. Step 2 is how the credentials reach `.env`.
+   Done when: `.agents/skills/setup-agentkit/SKILL.md` exists.
+2. Run `cp .env.example .env`. The developer pastes the three `SCALEKIT_` values into `.env` themselves. Ask them for the other values in the env table, and write those in.
+   Done when: `diff <(grep '^SCALEKIT_' .env.example) <(grep '^SCALEKIT_' .env) | grep -c '^>'` prints 3 (all three changed from the samples) and every required variable has a value. These commands print counts only; values stay in `.env`.
+3. The developer creates each connection below in the Scalekit dashboard, with exactly that Connection Name.
+   Done when: they confirm each one.
+4. Run the "Setup and run" commands.
+   Done when: the output matches "Expected output". An authorization stop is part of the flow. Give the developer each printed step and link, wait for them, then run again.
+
+When a run fails, give the developer the printed message and its next step. Fixes belong in their dashboard, accounts or `.env`; the code stays as cloned.
 
 ## Scalekit setup (dashboard → AgentKit → Connections)
 | Connection Name | App | OAuth app and what the account needs |
@@ -20,7 +27,7 @@ Names must match exactly; only Slack's is configurable. The run creates a connec
 ## Env vars (`cp .env.example .env`)
 | Name | Where to get it | Required |
 |---|---|---|
-| `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` | app.scalekit.com → Developers → Settings → API Credentials | yes |
+| `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` | app.scalekit.com → Developers → Settings → API Credentials. The developer pastes these | yes |
 | `GRANOLA_USER`, `HUBSPOT_USER`, `GMAIL_USER`, `SLACK_USER` | Any stable ID the developer picks, often their email address for all four. `GMAIL_USER` must be an **email address**: drafts go to it when a meeting has no contact email | yes |
 | `SLACK_CHANNEL` | Test channel ID (`C…`) from the Slack channel URL | yes |
 | `SLACK_CONNECTOR` | Slack Connection Name, default `slack` | no |
