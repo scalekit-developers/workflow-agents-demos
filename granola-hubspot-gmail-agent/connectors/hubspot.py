@@ -66,8 +66,8 @@ class HubSpotConnector:
 
     def find_or_create_deal(
         self, company: str, deal_name: str, stage: str, amount: Optional[int] = None
-    ) -> tuple[str, str]:
-        """Find existing deal or create new one. Returns (deal_id, deal_name)."""
+    ) -> tuple[Optional[str], str]:
+        """Find existing deal or create new one. Returns (deal_id, deal_name); deal_id is None on failure."""
         deals = self.search_deals(company)
         if deals:
             deal_id = deals[0]["id"]
@@ -76,4 +76,4 @@ class HubSpotConnector:
             return deal_id, name
         else:
             deal_id = self.create_deal(deal_name, stage, amount)
-            return deal_id or "unknown", deal_name
+            return deal_id, deal_name

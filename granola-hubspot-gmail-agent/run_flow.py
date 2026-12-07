@@ -10,7 +10,7 @@ Setup (AGENTS.md has the full steps):
   pip install -r requirements.txt
   python run_flow.py
 
-Exit codes: 0 done, 1 error, 2 no meetings to process, 3 a connection needs setup or
+Exit codes: 0 done, 1 error, 2 no meetings with content or no deal synced, 3 a connection needs setup or
 authorization (the steps and links are printed), 130 interrupted.
 """
 import sys
@@ -103,6 +103,9 @@ def main() -> int:
                 deal_id, deal_name = hubspot.find_or_create_deal(
                     info["company"], info["deal_name"], info["deal_stage"], info["amount"]
                 )
+                if not deal_id:
+                    logger.error(f"Skipping {m['title']}: no HubSpot deal found or created")
+                    continue
 
                 if not hubspot.update_deal_stage(deal_id, info["deal_stage"]):
                     logger.error(f"Deal {deal_id}: stage not updated to {info['deal_stage']}")

@@ -29,7 +29,10 @@ class SlackConnector:
                 logger.error(f"Slack refused the post: {data.get('error', 'unknown error')}")
                 return None
             ts = data.get("ts")
-            logger.info(f"Posted to Slack (ts={ts})")
+            if ts:
+                logger.info(f"Posted to Slack (ts={ts})")
+            else:
+                logger.warning(f"Slack response had no ts; check {channel} for the post")
             return ts
         except Exception as e:
             logger.error(f"Failed to post to Slack: {e}")
