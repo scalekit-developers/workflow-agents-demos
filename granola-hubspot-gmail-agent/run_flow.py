@@ -5,15 +5,18 @@ Scalekit handles OAuth for all four connectors — no manual token management.
 LLM extraction (OpenRouter) is used if OPENROUTER_API_KEY is set; falls back
 to rule-based parser if the key is missing or the call fails.
 
-Setup:
+Setup (AGENTS.md has the full steps):
   cp .env.example .env        # fill in your credentials
   pip install -r requirements.txt
   python run_flow.py
+
+Exit codes: 0 done, 1 error, 2 no meetings with content or no deal synced, 3 a connection needs setup or
+authorization (the steps and links are printed), 130 interrupted.
 """
 import sys
 from dotenv import load_dotenv
 import scalekit.client
-from settings import get_settings
+from settings import get_settings, GRANOLA_CONNECTION, HUBSPOT_CONNECTION, GMAIL_CONNECTION
 from logging_config import setup_logging
 from auth import ensure_authorized
 from extraction import extract_meeting_info
@@ -37,26 +40,30 @@ def _init():
     sk = scalekit.client.ScalekitClient(
         client_id=settings.SCALEKIT_CLIENT_ID,
         client_secret=settings.SCALEKIT_CLIENT_SECRET,
-        env_url=settings.SCALEKIT_ENV_URL,
+        env_url=settings.SCALEKIT_ENVIRONMENT_URL,
     )
-    return settings, logger, sk.connect
+    return settings, logger, sk.actions
 
 
 def main() -> int:
     """Run the full pipeline."""
-    settings, logger, connect = _init()
+    settings, logger, actions = _init()
 
     try:
         # Step 0: Auth check
         logger.info("Step 0: Checking connector authorization")
-        ensure_authorized(connect, "granolamcp", settings.GRANOLA_USER)
-        ensure_authorized(connect, "hubspot", settings.HUBSPOT_USER)
-        ensure_authorized(connect, "gmail", settings.GMAIL_USER)
-        ensure_authorized(connect, settings.SLACK_CONNECTOR, settings.SLACK_USER)
+        connections = [
+            (GRANOLA_CONNECTION, "Granola MCP", settings.GRANOLA_USER),
+            (HUBSPOT_CONNECTION, "HubSpot", settings.HUBSPOT_USER),
+            (GMAIL_CONNECTION, "Gmail", settings.GMAIL_USER),
+            (settings.SLACK_CONNECTOR, "Slack", settings.SLACK_USER),
+        ]
+        if not ensure_authorized(actions, connections, interactive=sys.stdin.isatty()):
+            return 3
 
         # Step 1: Fetch meetings
         logger.info("Step 1: Fetching meetings from Granola")
-        granola = GranolaConnector(connect, settings.GRANOLA_USER)
+        granola = GranolaConnector(actions, settings.GRANOLA_USER, GRANOLA_CONNECTION)
         meetings = granola.list_meetings(limit=3)
 
         if not meetings:
@@ -77,7 +84,7 @@ def main() -> int:
 
         # Step 2: Extract & sync to HubSpot
         logger.info("Step 2: Extracting info & syncing to HubSpot")
-        hubspot = HubSpotConnector(connect, settings.HUBSPOT_USER)
+        hubspot = HubSpotConnector(actions, settings.HUBSPOT_USER, HUBSPOT_CONNECTION)
         processed = []
 
         for m in meeting_data:
@@ -96,17 +103,12 @@ def main() -> int:
                 deal_id, deal_name = hubspot.find_or_create_deal(
                     info["company"], info["deal_name"], info["deal_stage"], info["amount"]
                 )
+                if not deal_id:
+                    logger.error(f"Skipping {m['title']}: no HubSpot deal found or created")
+                    continue
 
-                action_str = "\n".join(f"• {a}" for a in info["action_items"])
-                try:
-                    hubspot.update_deal(
-                        deal_id,
-                        {
-                            "dealstage": info["deal_stage"],
-                        },
-                    )
-                except Exception as e:
-                    logger.debug(f"Could not update deal properties: {e}")
+                if not hubspot.update_deal_stage(deal_id, info["deal_stage"]):
+                    logger.error(f"Deal {deal_id}: stage not updated to {info['deal_stage']}")
 
                 processed.append({**m, **info, "deal_id": deal_id, "deal_name": deal_name})
 
@@ -125,7 +127,7 @@ def main() -> int:
                 to = p.get("contact_email") or settings.GMAIL_USER
                 subject = p["email_subject"]
                 body = p["email_body"]
-                draft = create_draft(connect, settings.GMAIL_USER, to=to, subject=subject, body=body)
+                draft = create_draft(actions, settings.GMAIL_USER, GMAIL_CONNECTION, to=to, subject=subject, body=body)
                 if draft:
                     logger.info(
                         f"Draft created: {to} | Subject: {subject} | id: {draft.get('id')}"
@@ -136,7 +138,7 @@ def main() -> int:
 
         # Step 4: Post to Slack
         logger.info("Step 4: Posting summaries to Slack")
-        slack = SlackConnector(connect, settings.SLACK_USER)
+        slack = SlackConnector(actions, settings.SLACK_USER, settings.SLACK_CONNECTOR)
         for p in processed:
             try:
                 message = slack.format_summary(

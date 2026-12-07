@@ -6,8 +6,9 @@ logger = logging.getLogger("granola-hubspot")
 
 
 def create_draft(
-    connect: Any,
+    actions: Any,
     user_id: str,
+    connection_name: str,
     to: str,
     subject: str,
     body: str,
@@ -18,8 +19,9 @@ def create_draft(
     """Create a Gmail draft using Scalekit gmail_create_draft tool.
 
     Args:
-        connect: Scalekit connect client
+        actions: Scalekit actions client (client.actions)
         user_id: User identifier (email)
+        connection_name: Gmail Connection Name in the Scalekit dashboard
         to: Recipient email address
         subject: Email subject
         body: Email body (plain text or HTML)
@@ -41,9 +43,10 @@ def create_draft(
         if bcc:
             tool_input["bcc"] = bcc
 
-        result = connect.execute_tool(
+        result = actions.execute_tool(
             tool_name="gmail_create_draft",
             identifier=user_id,
+            connection_name=connection_name,
             tool_input=tool_input,
         )
         draft_id = (result.data or {}).get("message", {}).get("id")

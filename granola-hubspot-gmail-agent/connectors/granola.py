@@ -10,18 +10,20 @@ logger = logging.getLogger("granola-hubspot")
 class GranolaConnector:
     """Granola meeting data fetcher."""
 
-    def __init__(self, connect: Any, user_id: str):
-        """Initialize with Scalekit connect client and user ID."""
-        self.connect = connect
+    def __init__(self, actions: Any, user_id: str, connection_name: str):
+        """Initialize with the Scalekit actions client, user identifier and Connection Name."""
+        self.actions = actions
         self.user_id = user_id
+        self.connection_name = connection_name
 
     def list_meetings(self, limit: int = 3) -> list[dict]:
-        """Fetch recent meetings from Granola."""
+        """Fetch recent meetings (the tool's default range, the last 30 days), first `limit` only."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="granolamcp_list_meetings",
                 identifier=self.user_id,
-                tool_input={"limit": limit},
+                connection_name=self.connection_name,
+                tool_input={},
             )
             meetings_text = "".join(
                 c.get("text", "")
@@ -33,7 +35,7 @@ class GranolaConnector:
             return [
                 {"id": mid, "title": title}
                 for mid, title in zip(meeting_ids, meeting_titles)
-            ]
+            ][:limit]
         except Exception as e:
             logger.error(f"Failed to list meetings: {e}")
             return []
@@ -41,9 +43,10 @@ class GranolaConnector:
     def get_transcript(self, meeting_id: str) -> str:
         """Fetch meeting transcript from Granola."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="granolamcp_get_meeting_transcript",
                 identifier=self.user_id,
+                connection_name=self.connection_name,
                 tool_input={"meeting_id": meeting_id},
             )
             tx_raw = "".join(
@@ -63,9 +66,10 @@ class GranolaConnector:
     def query_notes(self, query: str) -> str:
         """Query Granola meeting notes as fallback."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="granolamcp_query_granola_meetings",
                 identifier=self.user_id,
+                connection_name=self.connection_name,
                 tool_input={"query": query},
             )
             return "".join(
