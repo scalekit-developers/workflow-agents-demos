@@ -3,15 +3,16 @@
 Python agent: reads recent Granola meeting notes, creates or updates a HubSpot deal, creates a Gmail **draft** follow-up, and posts a summary to Slack. Scalekit holds every OAuth token. Entry point: `run_flow.py`.
 
 ## How to run this example
-1. Install Scalekit's setup skill: `npx skills add scalekit-inc/authstack --skill setup-agentkit`, then read `.agents/skills/setup-agentkit/SKILL.md`. This example's code is complete, so use the skill for the API credentials and the connections below, then come back here.
-   Done when: you have read the skill.
+1. Install Scalekit's setup skill: `npx skills add scalekit-inc/authstack --skill setup-agentkit`, then read `.agents/skills/setup-agentkit/SKILL.md`. This example's code is complete, so the skill's part is the dashboard: where the API credentials live, and how to set up the connections below. Step 2 is how the credentials reach `.env`.
+   Done when: `.agents/skills/setup-agentkit/SKILL.md` exists.
 2. Run `cp .env.example .env`. The developer pastes the three `SCALEKIT_` values into `.env` themselves. Ask them for the other values in the env table, and write those in.
    Done when: `grep -c '^SCALEKIT_[A-Z_]*=.\+' .env` prints 3 and every required variable has a value. Check names only; values stay in `.env`.
 3. The developer creates each connection below in the Scalekit dashboard, with exactly that Connection Name.
    Done when: they confirm each one.
 4. Run the "Setup and run" commands.
    Done when: the output matches "Expected output". An authorization stop is part of the flow. Give the developer each printed step and link, wait for them, then run again.
-5. When a run fails, give the developer the printed message and its next step. Fixes belong in their dashboard, accounts or `.env`; the code stays as cloned.
+
+When a run fails, give the developer the printed message and its next step. Fixes belong in their dashboard, accounts or `.env`; the code stays as cloned.
 
 ## Scalekit setup (dashboard → AgentKit → Connections)
 | Connection Name | App | OAuth app and what the account needs |
