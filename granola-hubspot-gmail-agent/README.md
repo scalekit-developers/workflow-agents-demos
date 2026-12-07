@@ -15,13 +15,11 @@ Start your coding agent (Claude Code, Codex, Cursor…) in that folder and paste
 
 ```text
 Run this example. Install Scalekit's setup skill with
-`npx skills add scalekit-inc/authstack --skill setup-agentkit`, then read
-.agents/skills/setup-agentkit/SKILL.md and this folder's AGENTS.md. Use the skill
-only to get my Scalekit API credentials into .env and the four connections AGENTS.md
-lists; don't write or change code. Ask me for every other value .env.example needs and
-never print secrets. Install the dependencies and run the example. If it stops for
-authorization, show me the steps and links, wait for me, and run it again.
+`npx skills add scalekit-inc/authstack --skill setup-agentkit`,
+then follow "How to run this example" in this folder's AGENTS.md.
 ```
+
+Your agent asks you to paste your Scalekit API credentials into `.env` yourself, so they never pass through the chat.
 
 **Expected result:** the first run stops with exit code 3 and lists what to set up: create any missing Scalekit connection, and open one authorization link per app. Once all four accounts are ACTIVE, the run logs `Created deal …` (or `Found deal …`), `Draft created …` and `Posted to Slack …` for each meeting, then `Flow complete ✓`. You'll see the deal in HubSpot, the draft in your Gmail Drafts folder, and the summary in your Slack channel.
 
@@ -38,7 +36,7 @@ Your agent reads [`AGENTS.md`](AGENTS.md) for the connections, env vars, expecte
 ## Run it yourself
 
 1. In the Scalekit dashboard, open **AgentKit → Connections** and create `granolamcp`, `hubspot`, `gmail` and `slack`. The names must match exactly; only Slack's can be changed, with `SLACK_CONNECTOR`.
-2. `cp .env.example .env` and fill it in. Each variable has a one-line comment.
+2. `cp .env.example .env` and fill it in, including the three Scalekit API credentials. Each variable has a one-line comment.
 3. Install and run:
 
    ```bash
