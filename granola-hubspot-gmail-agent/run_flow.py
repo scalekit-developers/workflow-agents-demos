@@ -100,15 +100,12 @@ def main() -> int:
                     f"Company: {info['company']} | Stage: {info['deal_stage']} | Amount: ${info['amount'] or 'N/A'}"
                 )
 
-                deal_id, deal_name = hubspot.find_or_create_deal(
+                deal_id, deal_name = hubspot.sync_deal(
                     info["company"], info["deal_name"], info["deal_stage"], info["amount"]
                 )
                 if not deal_id:
                     logger.error(f"Skipping {m['title']}: no HubSpot deal found or created")
                     continue
-
-                if not hubspot.update_deal_stage(deal_id, info["deal_stage"]):
-                    logger.error(f"Deal {deal_id}: stage not updated to {info['deal_stage']}")
 
                 processed.append({**m, **info, "deal_id": deal_id, "deal_name": deal_name})
 

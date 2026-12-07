@@ -21,7 +21,7 @@ Names must match exactly; only Slack's is configurable. The run creates a connec
 | Name | Where to get it | Required |
 |---|---|---|
 | `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` | app.scalekit.com → Developers → Settings → API Credentials | yes |
-| `GRANOLA_USER`, `HUBSPOT_USER`, `GMAIL_USER`, `SLACK_USER` | Any stable ID the developer picks (often one value for all four) | yes |
+| `GRANOLA_USER`, `HUBSPOT_USER`, `GMAIL_USER`, `SLACK_USER` | Any stable ID the developer picks, often their email address for all four. `GMAIL_USER` must be an **email address**: drafts go to it when a meeting has no contact email | yes |
 | `SLACK_CHANNEL` | Test channel ID (`C…`) from the Slack channel URL | yes |
 | `SLACK_CONNECTOR` | Slack Connection Name, default `slack` | no |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | openrouter.ai; empty key = rule-based extraction | no |
@@ -59,5 +59,5 @@ Gmail only creates drafts, nothing is sent. Use a HubSpot developer test account
 ## Gotchas
 - Gmail stays PENDING_AUTH forever if its connection has no Google Client ID and secret.
 - Granola returns notes from the workspace selected in the Granola app, and meetings must be recorded live (desktop or mobile app).
-- HubSpot: choose the test account in HubSpot's account chooser; only default-pipeline stage IDs work. [Test accounts](https://developers.hubspot.com/docs/getting-started/account-types)
+- HubSpot: choose the test account in HubSpot's account chooser; only default-pipeline stage IDs work. A found deal's stage only moves forward, and a closed deal is never changed. [Test accounts](https://developers.hubspot.com/docs/getting-started/account-types)
 - An expired token shows as an account that isn't ACTIVE: run again for a fresh link.

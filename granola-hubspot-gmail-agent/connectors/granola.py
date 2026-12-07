@@ -1,10 +1,30 @@
 """Granola MCP connector — fetch meetings, transcripts, and notes."""
+import html
 import json
 import re
 import logging
 from typing import Optional, Any
 
 logger = logging.getLogger("granola-hubspot")
+
+# One opening <meeting …> tag per meeting (not <meetings_data>); quoted values may contain ">".
+_MEETING_TAG = re.compile(r"""<meeting\b((?:[^>"]|"[^"]*")*)>""")
+_ATTRIBUTE = re.compile(r'(?<![\w-])(\w+)="([^"]*)"')
+
+
+def parse_meetings(text: str) -> list[dict]:
+    """Parse list_meetings text into {id, title} pairs, both read from the same <meeting> tag.
+
+    A tag without an id or a title is skipped, so ids and titles can't shift onto the wrong meeting.
+    """
+    meetings = []
+    for tag in _MEETING_TAG.finditer(text):
+        attrs = dict(_ATTRIBUTE.findall(tag.group(1)))
+        if attrs.get("id") and attrs.get("title"):
+            meetings.append({"id": attrs["id"], "title": html.unescape(attrs["title"])})
+        else:
+            logger.warning(f"Skipping a Granola meeting without an id or title (id={attrs.get('id')!r})")
+    return meetings
 
 
 class GranolaConnector:
@@ -30,12 +50,7 @@ class GranolaConnector:
                 for c in (result.data or {}).get("content", [])
                 if isinstance(c, dict)
             )
-            meeting_ids = re.findall(r'id="([^"]+)"', meetings_text)
-            meeting_titles = re.findall(r'title="([^"]+)"', meetings_text)
-            return [
-                {"id": mid, "title": title}
-                for mid, title in zip(meeting_ids, meeting_titles)
-            ][:limit]
+            return parse_meetings(meetings_text)[:limit]
         except Exception as e:
             logger.error(f"Failed to list meetings: {e}")
             return []
