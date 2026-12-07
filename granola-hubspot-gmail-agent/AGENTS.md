@@ -21,7 +21,7 @@ Names must match exactly; only Slack's is configurable. The run creates a connec
 | Name | Where to get it | Required |
 |---|---|---|
 | `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` | app.scalekit.com → Developers → Settings → API Credentials | yes |
-| `GRANOLA_USER`, `HUBSPOT_USER`, `GMAIL_USER`, `SLACK_USER` | Any stable ID the developer picks (often one value for all four). `GMAIL_USER` must be an **email address**: drafts go to it when a meeting has no contact email | yes |
+| `GRANOLA_USER`, `HUBSPOT_USER`, `GMAIL_USER`, `SLACK_USER` | Any stable ID the developer picks, often their email address for all four. `GMAIL_USER` must be an **email address**: drafts go to it when a meeting has no contact email | yes |
 | `SLACK_CHANNEL` | Test channel ID (`C…`) from the Slack channel URL | yes |
 | `SLACK_CONNECTOR` | Slack Connection Name, default `slack` | no |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | openrouter.ai; empty key = rule-based extraction | no |

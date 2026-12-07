@@ -107,9 +107,9 @@ class HubSpotConnector:
         if stage_moves_forward(current, stage):
             if self.update_deal_stage(deal_id, stage):
                 logger.info(f"Deal {deal_id}: stage {current} → {stage}")
-        elif current not in _STAGE_RANK or stage not in _STAGE_RANK:
+        elif unknown := [s for s in (current, stage) if s not in _STAGE_RANK]:
             logger.warning(
-                f"Deal {deal_id}: stage left at {current!r}; {stage!r} or {current!r} is not a default-pipeline stage"
+                f"Deal {deal_id}: stage left at {current!r}; not a default-pipeline stage: {', '.join(map(repr, unknown))}"
             )
         else:
             logger.info(f"Deal {deal_id}: stage left at {current} (not moving to {stage})")

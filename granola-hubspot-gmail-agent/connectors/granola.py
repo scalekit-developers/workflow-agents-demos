@@ -9,7 +9,7 @@ logger = logging.getLogger("granola-hubspot")
 
 # One opening <meeting …> tag per meeting (not <meetings_data>); quoted values may contain ">".
 _MEETING_TAG = re.compile(r"""<meeting\b((?:[^>"]|"[^"]*")*)>""")
-_ATTRIBUTE = re.compile(r'(\w+)="([^"]*)"')
+_ATTRIBUTE = re.compile(r'(?<![\w-])(\w+)="([^"]*)"')
 
 
 def parse_meetings(text: str) -> list[dict]:
@@ -23,7 +23,7 @@ def parse_meetings(text: str) -> list[dict]:
         if attrs.get("id") and attrs.get("title"):
             meetings.append({"id": attrs["id"], "title": html.unescape(attrs["title"])})
         else:
-            logger.warning(f"Skipping a Granola meeting without an id or title: {tag.group(0)[:120]}")
+            logger.warning(f"Skipping a Granola meeting without an id or title (id={attrs.get('id')!r})")
     return meetings
 
 
