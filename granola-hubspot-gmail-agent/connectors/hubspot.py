@@ -8,17 +8,19 @@ logger = logging.getLogger("granola-hubspot")
 class HubSpotConnector:
     """HubSpot deal management."""
 
-    def __init__(self, connect: Any, user_id: str):
-        """Initialize with Scalekit connect client and user ID."""
-        self.connect = connect
+    def __init__(self, actions: Any, user_id: str, connection_name: str):
+        """Initialize with the Scalekit actions client, user identifier and Connection Name."""
+        self.actions = actions
         self.user_id = user_id
+        self.connection_name = connection_name
 
     def search_deals(self, company: str, limit: int = 3) -> list[dict]:
         """Search for existing deals by company name."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="hubspot_deals_search",
                 identifier=self.user_id,
+                connection_name=self.connection_name,
                 tool_input={"query": company, "limit": limit},
             )
             return (result.data or {}).get("results", [])
@@ -29,9 +31,10 @@ class HubSpotConnector:
     def create_deal(self, deal_name: str, stage: str, amount: Optional[int] = None) -> Optional[str]:
         """Create a new deal in HubSpot."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="hubspot_deal_create",
                 identifier=self.user_id,
+                connection_name=self.connection_name,
                 tool_input={
                     "dealname": deal_name,
                     "dealstage": stage,
@@ -49,9 +52,10 @@ class HubSpotConnector:
     def update_deal(self, deal_id: str, properties: dict) -> bool:
         """Update an existing deal in HubSpot."""
         try:
-            self.connect.execute_tool(
+            self.actions.execute_tool(
                 tool_name="hubspot_deal_update",
                 identifier=self.user_id,
+                connection_name=self.connection_name,
                 tool_input={
                     "deal_id": deal_id,
                     "properties": properties,

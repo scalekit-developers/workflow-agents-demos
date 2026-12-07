@@ -1,14 +1,20 @@
 """Centralized configuration with fail-fast validation."""
 import os
-import json
 from typing import Optional
+
+
+# Connection Names in the Scalekit dashboard (AgentKit → Connections).
+# Each must match the dashboard exactly. Slack's can be overridden with SLACK_CONNECTOR.
+GRANOLA_CONNECTION = "granolamcp"
+HUBSPOT_CONNECTION = "hubspot"
+GMAIL_CONNECTION = "gmail"
 
 
 class Settings:
     """Load and validate all environment variables at startup."""
 
     def __init__(self):
-        self.SCALEKIT_ENV_URL = os.environ.get("SCALEKIT_ENV_URL")
+        self.SCALEKIT_ENVIRONMENT_URL = os.environ.get("SCALEKIT_ENVIRONMENT_URL")
         self.SCALEKIT_CLIENT_ID = os.environ.get("SCALEKIT_CLIENT_ID")
         self.SCALEKIT_CLIENT_SECRET = os.environ.get("SCALEKIT_CLIENT_SECRET")
 
@@ -32,8 +38,8 @@ class Settings:
         missing = []
 
         # Required Scalekit
-        if not self.SCALEKIT_ENV_URL:
-            missing.append("SCALEKIT_ENV_URL")
+        if not self.SCALEKIT_ENVIRONMENT_URL:
+            missing.append("SCALEKIT_ENVIRONMENT_URL")
         if not self.SCALEKIT_CLIENT_ID:
             missing.append("SCALEKIT_CLIENT_ID")
         if not self.SCALEKIT_CLIENT_SECRET:

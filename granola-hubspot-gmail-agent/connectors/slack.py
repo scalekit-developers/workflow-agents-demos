@@ -8,17 +8,19 @@ logger = logging.getLogger("granola-hubspot")
 class SlackConnector:
     """Slack messaging."""
 
-    def __init__(self, connect: Any, user_id: str):
-        """Initialize with Scalekit connect client and user ID."""
-        self.connect = connect
+    def __init__(self, actions: Any, user_id: str, connection_name: str):
+        """Initialize with the Scalekit actions client, user identifier and Connection Name."""
+        self.actions = actions
         self.user_id = user_id
+        self.connection_name = connection_name
 
     def send_message(self, channel: str, text: str) -> Optional[str]:
         """Post a message to a Slack channel. Returns message timestamp."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="slack_send_message",
                 identifier=self.user_id,
+                connection_name=self.connection_name,
                 tool_input={"channel": channel, "text": text},
             )
             ts = (result.data or {}).get("timestamp", "")
