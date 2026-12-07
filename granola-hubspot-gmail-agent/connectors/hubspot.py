@@ -4,6 +4,28 @@ from typing import Optional, Any
 
 logger = logging.getLogger("granola-hubspot")
 
+# Default sales pipeline stage IDs, in order. Both closed stages rank last.
+_STAGE_RANK = {
+    "appointmentscheduled": 1,
+    "qualifiedtobuy": 2,
+    "presentationscheduled": 3,
+    "decisionmakerboughtin": 4,
+    "contractsent": 5,
+    "closedwon": 6,
+    "closedlost": 6,
+}
+
+
+def stage_moves_forward(current: Optional[str], new: Optional[str]) -> bool:
+    """True when `new` is later than `current` in the default pipeline.
+
+    A deal never moves backwards, a closed deal never moves, and a stage outside the default
+    pipeline (or a missing one) is left alone.
+    """
+    if current not in _STAGE_RANK or new not in _STAGE_RANK:
+        return False
+    return _STAGE_RANK[new] > _STAGE_RANK[current]
+
 
 class HubSpotConnector:
     """HubSpot deal management."""
@@ -21,7 +43,7 @@ class HubSpotConnector:
                 tool_name="hubspot_deals_search",
                 identifier=self.user_id,
                 connection_name=self.connection_name,
-                tool_input={"query": company, "limit": limit},
+                tool_input={"query": company, "limit": limit, "properties": ["dealname", "dealstage"]},
             )
             return (result.data or {}).get("results", [])
         except Exception as e:
@@ -64,16 +86,31 @@ class HubSpotConnector:
             logger.error(f"Failed to update deal {deal_id}: {e}")
             return False
 
-    def find_or_create_deal(
+    def sync_deal(
         self, company: str, deal_name: str, stage: str, amount: Optional[int] = None
     ) -> tuple[Optional[str], str]:
-        """Find existing deal or create new one. Returns (deal_id, deal_name); deal_id is None on failure."""
+        """Find the company's deal and move its stage forward, or create a deal at `stage`.
+
+        The stage is set once: by create_deal for a new deal, or by update_deal_stage for a found
+        deal, and only when `stage` is later in the default pipeline (see stage_moves_forward).
+        Returns (deal_id, deal_name); deal_id is None on failure.
+        """
         deals = self.search_deals(company)
-        if deals:
-            deal_id = deals[0]["id"]
-            name = deals[0]["properties"].get("dealname", deal_id)
-            logger.info(f"Found deal: {name} (id={deal_id})")
-            return deal_id, name
+        if not deals:
+            return self.create_deal(deal_name, stage, amount), deal_name
+
+        deal_id = deals[0]["id"]
+        props = deals[0].get("properties") or {}
+        name = props.get("dealname") or deal_id
+        current = props.get("dealstage")
+        logger.info(f"Found deal: {name} (id={deal_id}, stage={current})")
+        if stage_moves_forward(current, stage):
+            if self.update_deal_stage(deal_id, stage):
+                logger.info(f"Deal {deal_id}: stage {current} → {stage}")
+        elif current not in _STAGE_RANK or stage not in _STAGE_RANK:
+            logger.warning(
+                f"Deal {deal_id}: stage left at {current!r}; {stage!r} or {current!r} is not a default-pipeline stage"
+            )
         else:
-            deal_id = self.create_deal(deal_name, stage, amount)
-            return deal_id, deal_name
+            logger.info(f"Deal {deal_id}: stage left at {current} (not moving to {stage})")
+        return deal_id, name

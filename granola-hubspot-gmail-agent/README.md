@@ -55,7 +55,7 @@ Your agent reads [`AGENTS.md`](AGENTS.md) for the connections, env vars, expecte
 |---|---|---|
 | 0 | Check that each connection has an ACTIVE connected account; print steps and links if not | `get_or_create_connected_account`, `get_authorization_link` |
 | 1 | List recent meetings and fetch the transcript, falling back to a notes query | `granolamcp_list_meetings`, `granolamcp_get_meeting_transcript`, `granolamcp_query_granola_meetings` |
-| 2 | Extract company, stage, amount and action items (OpenRouter LLM if `OPENROUTER_API_KEY` is set, otherwise rules), then find or create the deal | `hubspot_deals_search`, `hubspot_deal_create`, `hubspot_deal_update` |
+| 2 | Extract company, stage, amount and action items (OpenRouter LLM if `OPENROUTER_API_KEY` is set, otherwise rules), then find the deal and move its stage forward (never back), or create it | `hubspot_deals_search`, `hubspot_deal_create`, `hubspot_deal_update` |
 | 3 | Create a follow-up draft | `gmail_create_draft` |
 | 4 | Post a summary | `slack_send_rich_message` |
 
