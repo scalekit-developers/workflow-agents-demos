@@ -4,7 +4,7 @@ This uses a Scalekit broker model (client_credentials -> connector token)
 instead of a direct OAuth flow. It's aligned with app.scalekit flows.
 
 Environment variables:
-- SCALEKIT_URL: Base URL for Scalekit broker (e.g., https://auth.scalekit.com)
+- SCALEKIT_ENVIRONMENT_URL: Base URL for Scalekit broker (e.g., https://auth.scalekit.com)
 - SCALEKIT_CLIENT_ID: Scalekit application client ID
 - SCALEKIT_CLIENT_SECRET: Scalekit application client secret
 - SCALEKIT_CONNECTOR: Connector name (default: hubspot)
@@ -23,7 +23,7 @@ import time
 
 load_dotenv()
 
-SCALEKIT_URL = (os.getenv("SCALEKIT_URL") or "").strip()
+SCALEKIT_URL = (os.getenv("SCALEKIT_ENVIRONMENT_URL") or "").strip()
 SCALEKIT_CLIENT_ID = (os.getenv("SCALEKIT_CLIENT_ID") or "").strip()
 SCALEKIT_CLIENT_SECRET = (os.getenv("SCALEKIT_CLIENT_SECRET") or "").strip()
 SCALEKIT_IDENTIFIER = (os.getenv("SCALEKIT_IDENTIFIER") or "").strip()
@@ -32,7 +32,7 @@ SCALEKIT_IDENTIFIER = (os.getenv("SCALEKIT_IDENTIFIER") or "").strip()
 def sk_require_env():
     missing = []
     if not SCALEKIT_URL:
-        missing.append("SCALEKIT_URL")
+        missing.append("SCALEKIT_ENVIRONMENT_URL")
     if not SCALEKIT_CLIENT_ID:
         missing.append("SCALEKIT_CLIENT_ID")
     if not SCALEKIT_CLIENT_SECRET:
