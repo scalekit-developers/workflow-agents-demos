@@ -17,14 +17,14 @@ class SlackConnector:
         registered under more than one Slack connection (a real, deployed
         constellation of connector names like "slack", "slack-sKfekCVz").
         """
-        self.connect = connect
+        self.actions = connect
         self.user_id = user_id
         self.connection_name = connection_name
 
     def send_message(self, channel: str, text: str) -> Optional[str]:
         """Post a message to a Slack channel or DM. Returns message timestamp."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="slack_send_message",
                 identifier=self.user_id,
                 connection_name=self.connection_name,

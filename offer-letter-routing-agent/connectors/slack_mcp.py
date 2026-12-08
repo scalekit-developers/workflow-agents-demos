@@ -32,14 +32,14 @@ class SlackMCPConnector:
     """Send-and-read Slack operations backed by the SLACKMCP connector."""
 
     def __init__(self, connect: Any, user_id: str, connection_name: str = "slackmcp"):
-        self.connect = connect
+        self.actions = connect
         self.user_id = user_id
         self.connection_name = connection_name
 
     def _call(self, tool_name: str, tool_input: dict) -> Optional[dict]:
         """Call a slackmcp_* tool and unwrap its {"content": [{"text": "<json>"}]} envelope."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name=tool_name,
                 identifier=self.user_id,
                 connection_name=self.connection_name,
