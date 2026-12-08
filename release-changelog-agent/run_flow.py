@@ -6,7 +6,7 @@ Resolves the commit range for a release, collects the pull requests merged in
 it, groups them by feature / fix / chore, links each to its Linear issue, and
 publishes the resulting changelog to a Confluence page and a Notion doc.
 
-Scalekit Agent Auth handles OAuth for all four connectors -- token storage,
+Scalekit handles OAuth for all four connectors -- token storage,
 refresh, and every API call go through actions.execute_tool(). No manual token
 management, no direct API imports.
 

@@ -4,7 +4,7 @@
 
 An agent that collects performance review feedback on behalf of a manager, scoped to their direct reports, and turns it into per-employee summaries, written to Notion and delivered as a Slack DM digest.
 
-All four services are connected through [Scalekit Agent Auth](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
+All four services are connected through [Scalekit](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
 
 Connect three real services, delegate OAuth to your managers, and ship a working agent in minutes.
 
@@ -35,7 +35,7 @@ graph TB
         LLM["OpenRouter LLM<br/>(optional)"]
     end
 
-    subgraph Scalekit["Scalekit Agent Auth"]
+    subgraph Scalekit["Scalekit"]
         OAUTH["OAuth Token Vault"]
         TOOLS["Tool Executor<br/>actions.execute_tool()"]
     end
@@ -96,7 +96,7 @@ Fill in your credentials. See `.env.example` for all available options.
 
 ### 3. Set up Scalekit connectors
 
-In the [Scalekit dashboard](https://scalekit.com), add four connections under Agent Auth > Connections: **Airtable**, **Google Forms**, a **Notion** MCP variant, and **Slack** (either variant).
+In the [Scalekit dashboard](https://scalekit.com), add four connections under AgentKit > Connections: **Airtable**, **Google Forms**, a **Notion** MCP variant, and **Slack** (either variant).
 
 **Airtable**: Complete the OAuth flow. Grant access to the base containing your review table.
 
@@ -165,7 +165,7 @@ Environment variables (set in `.env`):
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `SCALEKIT_ENV_URL` | - | Required: your Scalekit workspace URL |
+| `SCALEKIT_ENVIRONMENT_URL` | - | Required: your Scalekit workspace URL |
 | `SCALEKIT_CLIENT_ID` | - | Required: Scalekit client ID |
 | `SCALEKIT_CLIENT_SECRET` | - | Required: Scalekit client secret |
 | `AIRTABLE_USER` | - | Required: identity used to authorize Airtable |

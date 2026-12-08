@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-SCALEKIT_ENV_URL       = os.getenv("SCALEKIT_ENV_URL", "")
+SCALEKIT_ENVIRONMENT_URL       = os.getenv("SCALEKIT_ENVIRONMENT_URL", "")
 SCALEKIT_CLIENT_ID     = os.getenv("SCALEKIT_CLIENT_ID", "")
 SCALEKIT_CLIENT_SECRET = os.getenv("SCALEKIT_CLIENT_SECRET", "")
 
@@ -34,8 +34,8 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 
 def validate() -> None:
     missing = []
-    if not SCALEKIT_ENV_URL:
-        missing.append("SCALEKIT_ENV_URL")
+    if not SCALEKIT_ENVIRONMENT_URL:
+        missing.append("SCALEKIT_ENVIRONMENT_URL")
     if not SCALEKIT_CLIENT_ID:
         missing.append("SCALEKIT_CLIENT_ID")
     if not SCALEKIT_CLIENT_SECRET:

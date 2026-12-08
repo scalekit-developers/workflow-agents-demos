@@ -1,12 +1,12 @@
-"""ScaleKit-style pipeline for HubSpot token demonstration.
+"""Scalekit-style pipeline for HubSpot token demonstration.
 
-This uses a ScaleKit broker model (client_credentials -> connector token)
+This uses a Scalekit broker model (client_credentials -> connector token)
 instead of a direct OAuth flow. It's aligned with app.scalekit flows.
 
 Environment variables:
-- SCALEKIT_URL: Base URL for ScaleKit broker (e.g., https://auth.scalekit.com)
-- SCALEKIT_CLIENT_ID: ScaleKit application client ID
-- SCALEKIT_CLIENT_SECRET: ScaleKit application client secret
+- SCALEKIT_URL: Base URL for Scalekit broker (e.g., https://auth.scalekit.com)
+- SCALEKIT_CLIENT_ID: Scalekit application client ID
+- SCALEKIT_CLIENT_SECRET: Scalekit application client secret
 - SCALEKIT_CONNECTOR: Connector name (default: hubspot)
 - SCALEKIT_HUBSPOT_SCOPES: Comma-separated scopes for HubSpot token (e.g., crm.objects.contacts.read)
 - SAVE_TOKENS_TO_ENV=1: Persist tokens to .env (for demo only)
@@ -39,8 +39,8 @@ def sk_require_env():
         missing.append("SCALEKIT_CLIENT_SECRET")
     if missing:
         raise RuntimeError(
-            "Missing required ScaleKit settings: " + ", ".join(missing) +
-            ". Set these in .env to use the ScaleKit flow."
+            "Missing required Scalekit settings: " + ", ".join(missing) +
+            ". Set these in .env to use the Scalekit flow."
         )
 
 
@@ -51,7 +51,7 @@ class ScalekitConnector:
             client_id=SCALEKIT_CLIENT_ID,
             client_secret=SCALEKIT_CLIENT_SECRET,
         )
-        print(f"✅ ScaleKit connector initialized for {SCALEKIT_URL}")
+        print(f"✅ Scalekit connector initialized for {SCALEKIT_URL}")
 
     def execute_action_with_retry(
         self,
@@ -149,7 +149,7 @@ def fetch_hubspot_contacts(connector, identifier: str) -> Dict[str, Any]:
 
 
 def main():
-    print("[INFO] Simplified ScaleKit flow: Fetching HubSpot contacts.")
+    print("[INFO] Simplified Scalekit flow: Fetching HubSpot contacts.")
     connector = ScalekitConnector()
     identifier = SCALEKIT_IDENTIFIER
    
@@ -158,7 +158,7 @@ def main():
     contacts = fetch_hubspot_contacts(connector, identifier)
     print({"contacts": contacts})
 
-    print("\n[RESULT] Simplified ScaleKit flow complete.")
+    print("\n[RESULT] Simplified Scalekit flow complete.")
 
 
 if __name__ == "__main__":

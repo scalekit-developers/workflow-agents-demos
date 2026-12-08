@@ -6,7 +6,7 @@ Polls Zendesk for new/unprocessed tickets, classifies them by category and sever
 using an LLM, searches a Notion knowledge base for matching articles, routes to the
 appropriate Slack channel, and updates the Zendesk ticket with tags and internal notes.
 
-Scalekit Agent Auth handles auth for all three connectors. Token storage, refresh,
+Scalekit handles auth for all three connectors. Token storage, refresh,
 and API calls all go through actions.execute_tool(). No manual token management.
 
 Setup:

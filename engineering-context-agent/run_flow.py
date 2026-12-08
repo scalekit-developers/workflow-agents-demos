@@ -10,7 +10,7 @@ For each engineer, the agent:
      no static/template fallback, the run fails loudly if the LLM call fails
   5. Posts the digest to the engineer's Slack DM as them, not as a bot
 
-Scalekit Agent Auth handles OAuth for all four connectors per engineer —
+Scalekit handles OAuth for all four connectors per engineer —
 token storage, refresh, and delegated identity all go through connect.execute_tool().
 No PATs. No service accounts. No manual refresh logic.
 
@@ -103,9 +103,9 @@ log = _setup_logging()
 sk = scalekit.client.ScalekitClient(
     client_id=settings.SCALEKIT_CLIENT_ID,
     client_secret=settings.SCALEKIT_CLIENT_SECRET,
-    env_url=settings.SCALEKIT_ENV_URL,
+    env_url=settings.SCALEKIT_ENVIRONMENT_URL,
 )
-connect = sk.connect
+connect = sk.actions
 
 GITHUB_CONNECTOR = settings.GITHUB_CONNECTOR
 GITLAB_CONNECTOR = settings.GITLAB_CONNECTOR
@@ -505,7 +505,7 @@ def post_digest_to_slack(eng: dict, digest: str) -> bool:
                 ).link
                 log.warning("    %s", link)
             except Exception:
-                log.warning("    Go to app.scalekit.com → Agent Auth → Connections → %s → re-authorize", SLACK_CONNECTOR)
+                log.warning("    Go to app.scalekit.com → AgentKit → Connections → %s → re-authorize", SLACK_CONNECTOR)
         else:
             log.error("%s    Slack post failed: %s: %s", ICONS["error"], slack_err.__class__.__name__, err_str[:120])
         return False

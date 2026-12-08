@@ -1,5 +1,5 @@
 """
-sk_gateway.py - Scalekit AgentKit MCP Gateway Provisioning
+sk_gateway.py - Scalekit MCP Gateway Provisioning
 
 Builds the pieces of a working Hermes <-> AgentKit gateway connection:
 
@@ -58,11 +58,11 @@ class ScalekitGateway:
     def __init__(self) -> None:
         Settings.validate()
         self.client = ScalekitClient(
-            env_url=Settings.SCALEKIT_ENV_URL,
+            env_url=Settings.SCALEKIT_ENVIRONMENT_URL,
             client_id=Settings.SCALEKIT_CLIENT_ID,
             client_secret=Settings.SCALEKIT_CLIENT_SECRET,
         )
-        logger.info("gateway.client_initialized env_url=%s", Settings.SCALEKIT_ENV_URL)
+        logger.info("gateway.client_initialized env_url=%s", Settings.SCALEKIT_ENVIRONMENT_URL)
 
     # ------------------------------------------------------------------
     # Step 1: connected account (one-time user authorization)
@@ -123,7 +123,7 @@ class ScalekitGateway:
         )
         created = self.client.actions.mcp.create_config(
             name=Settings.MCP_CONFIG_NAME,
-            description="Hermes Agent gateway: GitHub tools via Scalekit AgentKit",
+            description="Hermes Agent gateway: GitHub tools via Scalekit",
             connection_tool_mappings=[mapping],
         )
         cfg = created.config

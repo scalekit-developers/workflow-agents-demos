@@ -107,7 +107,7 @@ def _banner() -> None:
         print(f"{CYAN}{BOLD}  Support Ticket Automation Agent{RESET}")
         print(f"{GREY}  Zendesk → Gemini → Slack → Notion via Scalekit Actions{RESET}")
         print(line)
-        print(f"  {GREY}Environment :{RESET} {WHITE}{settings.SCALEKIT_ENV_URL}{RESET}")
+        print(f"  {GREY}Environment :{RESET} {WHITE}{settings.SCALEKIT_ENVIRONMENT_URL}{RESET}")
         print(f"  {GREY}Model       :{RESET} {WHITE}{settings.GOOGLE_ADK_MODEL}{RESET}")
         print(f"  {GREY}Poll every  :{RESET} {WHITE}{settings.POLL_INTERVAL}s{RESET}")
         print(f"  {GREY}State file  :{RESET} {WHITE}state/ticket_thread_map.json{RESET}")
@@ -151,7 +151,7 @@ ticket_thread_map = _load_state()
 # ---------------------------------------------------------------------------
 
 sk = ScalekitClient(
-    env_url=settings.SCALEKIT_ENV_URL,
+    env_url=settings.SCALEKIT_ENVIRONMENT_URL,
     client_id=settings.SCALEKIT_CLIENT_ID,
     client_secret=settings.SCALEKIT_CLIENT_SECRET,
 )

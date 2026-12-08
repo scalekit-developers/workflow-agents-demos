@@ -1,12 +1,12 @@
-# HubSpot OAuth: Naïve vs LangChain vs ScaleKit
+# HubSpot OAuth: Naïve vs LangChain vs Scalekit
 
 This folder demonstrates three ways to handle HubSpot OAuth tokens and show an intentional expiry/refresh flow.
 
 ## Files
 - `naive_agent.py` — Direct HubSpot OAuth usage. Reads an access token from `.env`, tries a call, and if it fails (401/403) it refreshes using refresh_token and retries.
 - `hubspot_langchain_flow.py` — A LangChain Runnable pipeline that orchestrates: initial fetch → wait N seconds → simulate expiry → fetch again (triggers refresh). Uses the functions in the naïve script under the hood.
-- `scalekit_hubspot_flow.py` — Same flow but with tokens managed by a ScaleKit OAuth endpoint (SCALEKIT_TOKEN_URL). On 401/403, refreshes via ScaleKit and retries, optionally persisting rotated tokens to `.env`.
-- `.env` — Place HubSpot and (optionally) ScaleKit credentials here.
+- `scalekit_hubspot_flow.py` — Same flow but with tokens managed by a Scalekit OAuth endpoint (SCALEKIT_TOKEN_URL). On 401/403, refreshes via Scalekit and retries, optionally persisting rotated tokens to `.env`.
+- `.env` — Place HubSpot and (optionally) Scalekit credentials here.
 - `requirements.txt` — Dependencies.
 
 ## Setup
@@ -30,7 +30,7 @@ Optional knobs:
 - SIMULATE_EXPIRE=1               # only used by naive script for instant simulation
 - SIMULATE_EXPIRE_DELAY=60        # used by flows to wait before simulating expiry
 
-For ScaleKit flow (replace with your tenant details):
+For Scalekit flow (replace with your tenant details):
 - SCALEKIT_TOKEN_URL=https://hey.scalekit.dev
 - SCALEKIT_CLIENT_ID=
 - SCALEKIT_CLIENT_SECRET=
@@ -49,29 +49,29 @@ LangChain flow demo (initial fetch → wait → simulate → refresh → fetch):
 SIMULATE_EXPIRE_DELAY=3 python hubspot_langchain_flow.py
 ```
 
-ScaleKit-managed flow (ScaleKit-only; no fallback):
+Scalekit-managed flow (Scalekit-only; no fallback):
 ```bash
-# quick demo (requires ScaleKit env vars below)
+# quick demo (requires Scalekit env vars below)
 SIMULATE_EXPIRE_DELAY=3 python scalekit_hubspot_flow.py
 ```
 
 ## What this shows
 - Naïve: Your app holds refresh token and client secret; you call HubSpot directly.
 - LangChain: Orchestrates the same logic in a clear, composable pipeline.
-- ScaleKit: Externalizes OAuth token management and rotation; your app calls ScaleKit to refresh and then calls HubSpot.
+- Scalekit: Externalizes OAuth token management and rotation; your app calls Scalekit to refresh and then calls HubSpot.
 
-If your ScaleKit config rotates refresh tokens, the demo persists them back to `.env` when `SAVE_TOKENS_TO_ENV=1`.
+If your Scalekit config rotates refresh tokens, the demo persists them back to `.env` when `SAVE_TOKENS_TO_ENV=1`.
 
-## ScaleKit-only setup (no fallback)
-Set these in `secure-token-agents/.env` for the ScaleKit flow:
-- SCALEKIT_TOKEN_URL: Your ScaleKit OAuth token endpoint (example: https://hey.scalekit.dev)
-- SCALEKIT_CLIENT_ID: Client ID from your ScaleKit app
-- SCALEKIT_CLIENT_SECRET: Client Secret from your ScaleKit app
-- SCALEKIT_REFRESH_TOKEN: Refresh token issued by ScaleKit that maps to your HubSpot connection
+## Scalekit-only setup (no fallback)
+Set these in `secure-token-agents/.env` for the Scalekit flow:
+- SCALEKIT_TOKEN_URL: Your Scalekit OAuth token endpoint (example: https://hey.scalekit.dev)
+- SCALEKIT_CLIENT_ID: Client ID from your Scalekit app
+- SCALEKIT_CLIENT_SECRET: Client Secret from your Scalekit app
+- SCALEKIT_REFRESH_TOKEN: Refresh token issued by Scalekit that maps to your HubSpot connection
 
-Where to get them in ScaleKit:
+Where to get them in Scalekit:
 - Sign in to app.scalekit and create/configure an application for HubSpot access.
 - Retrieve Client ID and Client Secret from your application settings.
-- Connect/authorize HubSpot for your account/tenant inside ScaleKit to obtain a refresh token.
+- Connect/authorize HubSpot for your account/tenant inside Scalekit to obtain a refresh token.
 - Copy the OAuth token endpoint URL for your environment (Prod/Dev) as SCALEKIT_TOKEN_URL.
 

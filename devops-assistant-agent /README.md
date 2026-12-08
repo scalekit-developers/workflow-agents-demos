@@ -145,7 +145,7 @@ If Slack sends fail, look for `AUTH EXPIRED` in the logs — the agent prints a 
 
 ## SDK versions
 
-- `scalekit-sdk-python >= 2.12.0`
+- `scalekit-sdk-python>=2.26.0,<3`
 - Last verified: 2026-06-19
 
 ---
@@ -158,7 +158,7 @@ Copy `.env.example` to `.env` and fill in the values below.
 
 | Variable | Description |
 |----------|-------------|
-| `SCALEKIT_ENV_URL` | Your Scalekit environment URL, e.g. `https://your-env.scalekit.dev` |
+| `SCALEKIT_ENVIRONMENT_URL` | Your Scalekit environment URL, e.g. `https://your-env.scalekit.dev` |
 | `SCALEKIT_CLIENT_ID` | Client ID from your Scalekit app |
 | `SCALEKIT_CLIENT_SECRET` | Client secret from your Scalekit app |
 | `GITHUB_IDENTIFIER` | Identifier string that resolves the GitHub connected account in Scalekit |
@@ -214,7 +214,7 @@ Logs are written to both the console (with color) and `logs/poller.log` (plain t
 → Open `.env` and make sure every required variable has a non-empty value.
 
 **`ScalekitException` on tool calls**  
-→ Check `SCALEKIT_ENV_URL`, `SCALEKIT_CLIENT_ID`, and `SCALEKIT_CLIENT_SECRET` are correct. Also verify the connected accounts for GitHub/Linear/Slack are active in your Scalekit dashboard.
+→ Check `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, and `SCALEKIT_CLIENT_SECRET` are correct. Also verify the connected accounts for GitHub/Linear/Slack are active in your Scalekit dashboard.
 
 **`Found 0 open PR(s)` but there are open PRs**  
 → Check `GITHUB_REPO_OWNER` and `GITHUB_REPO_NAME` match the repo exactly. Ensure the GitHub connected account has `repo` read scope.

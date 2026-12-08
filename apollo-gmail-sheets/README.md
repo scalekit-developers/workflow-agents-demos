@@ -2,7 +2,7 @@
 
 > Search Apollo for ICP-matched prospects, draft personalized Gmail outreach, and log everything to Google Sheets. No OAuth token handling in application code.
 
-**Built with [Scalekit Agent Auth](https://scalekit.com).** All OAuth across Apollo, Gmail, and Google Sheets is managed by Scalekit. The agent never stores or refreshes tokens.
+**Built with [Scalekit](https://scalekit.com).** All OAuth across Apollo, Gmail, and Google Sheets is managed by Scalekit. The agent never stores or refreshes tokens.
 
 **Template:** [scalekit.com/agent-templates/outbound-prospecting-agent](https://www.scalekit.com/agent-templates/outbound-prospecting-agent)
 
@@ -55,7 +55,7 @@ flowchart TD
 
 ### 1. Create Scalekit connectors
 
-Go to [app.scalekit.com](https://app.scalekit.com) > Agent Auth > Connections and add:
+Go to [app.scalekit.com](https://app.scalekit.com) > AgentKit > Connections and add:
 
 | Connection name | Service |
 |---|---|
@@ -155,7 +155,7 @@ All ICP criteria are set in `.env`. No code changes needed to retarget.
 
 | Variable | Description |
 |---|---|
-| `SCALEKIT_ENV_URL` | Your Scalekit environment URL, e.g. `https://your-env.scalekit.dev` |
+| `SCALEKIT_ENVIRONMENT_URL` | Your Scalekit environment URL, e.g. `https://your-env.scalekit.dev` |
 | `SCALEKIT_CLIENT_ID` | Client ID from Scalekit Settings > API Credentials |
 | `SCALEKIT_CLIENT_SECRET` | Client secret from Scalekit Settings > API Credentials |
 | `GMAIL_USER` | Gmail address used to authorize the gmail connector |
@@ -207,5 +207,5 @@ requirements.txt      Dependencies: scalekit-sdk-python, requests, python-dotenv
 
 ## SDK Versions
 
-- `scalekit-sdk-python >= 2.12.0`
+- `scalekit-sdk-python>=2.26.0,<3`
 - Last verified: 2026-06-19

@@ -7,7 +7,7 @@ aggregates structured ratings (Airtable) and free-text feedback (Google Forms)
 per employee, summarizes each employee's feedback, writes the summary to a
 Notion page, and DMs the manager a Slack digest linking to each page.
 
-Scalekit Agent Auth handles OAuth for all four connectors -- token storage,
+Scalekit handles OAuth for all four connectors -- token storage,
 refresh, and every API call go through actions.execute_tool(). No manual
 token management, no direct API imports.
 
@@ -110,7 +110,7 @@ def build_notion_summary_page(name: str, review_period: str, feedback, narrative
             lines.append(f"- {comment}")
         lines.append("")
 
-    lines.append(f"_Collected from {feedback.response_count()} response(s) via Airtable + Google Forms — Scalekit Agent Auth_")
+    lines.append(f"_Collected from {feedback.response_count()} response(s) via Airtable + Google Forms — Scalekit_")
     return "\n".join(lines)
 
 

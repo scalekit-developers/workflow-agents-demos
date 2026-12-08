@@ -2,7 +2,7 @@
 
 > Before every external meeting, this agent automatically pulls past Granola notes, looks up the deal in Attio, writes a 1-page prep brief with Claude, and Slack DMs it to you.
 
-**Built with [Scalekit Agent Auth](https://scalekit.com) + Claude (Anthropic) + Google Calendar + Granola + Attio + Slack.**
+**Built with [Scalekit](https://scalekit.com) + Claude (Anthropic) + Google Calendar + Granola + Attio + Slack.**
 
 No tokens to manage. No OAuth flows to build. Scalekit handles all of it.
 
@@ -67,7 +67,7 @@ pip install -r requirements.txt
 
 ### Step 2 — Create connectors in Scalekit
 
-Go to [app.scalekit.com](https://app.scalekit.com) → **Agent Auth → Connections → + Create Connection** and add four connectors:
+Go to [app.scalekit.com](https://app.scalekit.com) → **AgentKit → Connections → + Create Connection** and add four connectors:
 
 | Connector | Name to use | Notes |
 |---|---|---|
@@ -88,7 +88,7 @@ Open `.env` and fill in every value. Here's what each one means:
 
 ```bash
 # ── Scalekit (from app.scalekit.com → Settings → API Credentials) ────────────
-SCALEKIT_ENV_URL=https://yourenv.scalekit.dev
+SCALEKIT_ENVIRONMENT_URL=https://yourenv.scalekit.dev
 SCALEKIT_CLIENT_ID=skc_...
 SCALEKIT_CLIENT_SECRET=test_...
 
@@ -203,7 +203,7 @@ As a cron job (every 15 min on weekdays 9am–6pm):
 
 | Variable | Where to get it |
 |---|---|
-| `SCALEKIT_ENV_URL` | Scalekit dashboard → Settings → API Credentials |
+| `SCALEKIT_ENVIRONMENT_URL` | Scalekit dashboard → Settings → API Credentials |
 | `SCALEKIT_CLIENT_ID` | Scalekit dashboard → Settings → API Credentials |
 | `SCALEKIT_CLIENT_SECRET` | Scalekit dashboard → Settings → API Credentials |
 | `AE_EMAIL` | Your own work email |
@@ -257,7 +257,7 @@ As a cron job (every 15 min on weekdays 9am–6pm):
 
 ## SDK Versions
 
-- `scalekit-sdk-python==2.12.0`
+- `scalekit-sdk-python>=2.26.0,<3`
 - `anthropic==0.112.0`
 - `requests==2.34.2`
 - `python-dotenv==1.1.1`

@@ -11,7 +11,7 @@ blocks their Google Calendar for the requested dates, and DMs their manager
 in Slack. Insufficient balance or invalid dates are rejected BEFORE any
 write happens.
 
-Scalekit Agent Auth handles OAuth for all three connectors -- token storage,
+Scalekit handles OAuth for all three connectors -- token storage,
 refresh, and every API call go through actions.execute_tool(). No manual
 token management, no direct API imports.
 

@@ -2,4 +2,4 @@ requests==2.32.3
 python-dotenv==1.0.1
 langchain-core
 langchain
-scalekit-sdk-python>=1.0.0
+scalekit-sdk-python>=2.26.0,<3

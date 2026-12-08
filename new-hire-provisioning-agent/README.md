@@ -2,7 +2,7 @@
 
 Automates new-hire onboarding: creates (or detects) an employee record in Deel, provisions their Google Workspace account, creates a Notion onboarding page, and posts a Slack welcome message.
 
-All connectors run through [Scalekit Agent Auth](https://scalekit.com) -- no manual OAuth, no token storage in code.
+All connectors run through [Scalekit](https://scalekit.com) -- no manual OAuth, no token storage in code.
 
 ## What it does
 
@@ -31,7 +31,7 @@ graph TB
         SL["Slack API<br/>(SlackMCP)"]
     end
 
-    subgraph Scalekit["Scalekit Agent Auth"]
+    subgraph Scalekit["Scalekit"]
         TOOLS["Tool Executor<br/>actions.execute_tool()"]
     end
 
@@ -84,7 +84,7 @@ cp .env.example .env
 Fill in `.env`:
 
 1. **Scalekit credentials** -- from your Scalekit dashboard.
-2. **Connections** -- in the Scalekit dashboard (Agent Auth > Connections), connect Deel, Notion, a Slack MCP connection, and Google Workspace (DWD). Copy each connection's exact name into `.env` (`DEEL_CONNECTOR`, `NOTION_CONNECTOR`, etc.) -- these are workspace-specific, not generic labels.
+2. **Connections** -- in the Scalekit dashboard (AgentKit > Connections), connect Deel, Notion, a Slack MCP connection, and Google Workspace (DWD). Copy each connection's exact name into `.env` (`DEEL_CONNECTOR`, `NOTION_CONNECTOR`, etc.) -- these are workspace-specific, not generic labels.
    - **Notion**: share your onboarding-docs hub page with your integration first (page's "..." menu > Connections).
    - **Slack**: invite the connected bot into your welcome channel if it isn't already a member.
    - **Google Workspace**: see [Google Workspace setup](#google-workspace-setup) below -- it needs two things most guides skip.
@@ -116,7 +116,7 @@ If Google Workspace isn't set up yet, this step just logs a warning and skips --
 
 | Variable | Notes |
 |----------|-------|
-| `SCALEKIT_ENV_URL` / `SCALEKIT_CLIENT_ID` / `SCALEKIT_CLIENT_SECRET` | Your Scalekit credentials |
+| `SCALEKIT_ENVIRONMENT_URL` / `SCALEKIT_CLIENT_ID` / `SCALEKIT_CLIENT_SECRET` | Your Scalekit credentials |
 | `DEEL_USER` / `NOTION_USER` / `SLACK_USER` | Identity used to authorize each connector |
 | `GOOGLE_WORKSPACE_USER` | Must be a real Super Admin -- see above |
 | `*_CONNECTOR` | Exact connection name from your Scalekit dashboard |

@@ -4,13 +4,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-SCALEKIT_ENV_URL       = os.getenv("SCALEKIT_ENV_URL", "")
+SCALEKIT_ENVIRONMENT_URL       = os.getenv("SCALEKIT_ENVIRONMENT_URL", "")
 SCALEKIT_CLIENT_ID     = os.getenv("SCALEKIT_CLIENT_ID", "")
 SCALEKIT_CLIENT_SECRET = os.getenv("SCALEKIT_CLIENT_SECRET", "")
 
 # Connector names — pin to the exact connector when one identifier has
 # multiple connections for the same service. Find these in Scalekit →
-# Agent Auth → Connections.
+# AgentKit → Connections.
 GITHUB_CONNECTOR = os.getenv("GITHUB_CONNECTOR", "github")
 GITLAB_CONNECTOR = os.getenv("GITLAB_CONNECTOR", "gitlab")
 JIRA_CONNECTOR   = os.getenv("JIRA_CONNECTOR",   "jira")
@@ -40,8 +40,8 @@ def _trimmed(value: str) -> str:
 def validate() -> None:
     """Fail fast on missing required config instead of degrading silently at runtime."""
     missing = []
-    if not _trimmed(SCALEKIT_ENV_URL):
-        missing.append("SCALEKIT_ENV_URL")
+    if not _trimmed(SCALEKIT_ENVIRONMENT_URL):
+        missing.append("SCALEKIT_ENVIRONMENT_URL")
     if not _trimmed(SCALEKIT_CLIENT_ID):
         missing.append("SCALEKIT_CLIENT_ID")
     if not _trimmed(SCALEKIT_CLIENT_SECRET):

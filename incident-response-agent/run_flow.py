@@ -14,7 +14,7 @@ template -- one incident per invocation, in that order, per the brief:
   4. Post to on-call Slack channel with Jira link
   5. Create Confluence postmortem doc from template
 
-Scalekit Agent Auth handles OAuth for all four connectors -- token storage,
+Scalekit handles OAuth for all four connectors -- token storage,
 refresh, and every API call go through actions.execute_tool(). No manual
 token management, no direct API imports.
 
@@ -411,7 +411,7 @@ def main() -> int:
     except ConnectorUnavailableError as e:
         logger.error(
             f"A required connector is not configured in this Scalekit workspace: {e}\n"
-            f"Add the missing connection under Agent Auth > Connections in the Scalekit "
+            f"Add the missing connection under AgentKit > Connections in the Scalekit "
             f"dashboard, complete its OAuth flow, then set the matching *_CONNECTOR env "
             f"var to the exact connection name shown there. See README Prerequisites."
         )

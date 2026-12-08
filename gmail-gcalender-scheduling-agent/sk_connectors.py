@@ -13,11 +13,11 @@ _client: Optional[ScalekitClient] = None
 def _get_client() -> ScalekitClient:
     global _client
     if _client is None:
-        env_url = os.getenv("SCALEKIT_ENV_URL", "").strip()
+        env_url = os.getenv("SCALEKIT_ENVIRONMENT_URL", "").strip()
         client_id = os.getenv("SCALEKIT_CLIENT_ID", "").strip()
         client_secret = os.getenv("SCALEKIT_CLIENT_SECRET", "").strip()
         missing = [k for k, v in {
-            "SCALEKIT_ENV_URL": env_url,
+            "SCALEKIT_ENVIRONMENT_URL": env_url,
             "SCALEKIT_CLIENT_ID": client_id,
             "SCALEKIT_CLIENT_SECRET": client_secret,
         }.items() if not v]

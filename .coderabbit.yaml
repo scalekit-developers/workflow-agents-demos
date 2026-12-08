@@ -25,7 +25,7 @@ reviews:
           - Include a .env.example with all required variables and safe placeholders (no real secrets)
           - Ensure defaults are secure and reasonable (e.g., localhost ports, dev callbacks)
 
-      - name: "ScaleKit feature mapping"
+      - name: "Scalekit feature mapping"
         mode: "warning"
         instructions: |
           - README must enumerate Features Demonstrated (FSA, SSO, SCIM, webhooks, passwordless, org switcher, etc.)
@@ -34,7 +34,7 @@ reviews:
       - name: "SDK version & deprecations"
         mode: "warning"
         instructions: |
-          - Pin to latest stable ScaleKit SDK for the language and avoid deprecated APIs
+          - Pin to latest stable Scalekit SDK for the language and avoid deprecated APIs
           - Note `Last verified on: <date>` and `SDK versions: <list>` in README
 
       - name: "Security hygiene (samples)"
@@ -66,5 +66,5 @@ reviews:
       - name: "Release alignment"
         mode: "warning"
         instructions: |
-          - If a ScaleKit feature GA/changes, update sample within one iteration and note compatibility in README
+          - If a Scalekit feature GA/changes, update sample within one iteration and note compatibility in README
           - Flag mismatches between README claims and actual implemented features

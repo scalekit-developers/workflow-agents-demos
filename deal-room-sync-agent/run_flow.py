@@ -7,7 +7,7 @@ Salesforce (stage, amount, close date, next steps), captures key decisions
 from relevant Slack discussion, and syncs a summary into the opportunity's
 Google Drive deal room doc as a running comment log.
 
-Scalekit Agent Auth handles OAuth for all three connectors -- token storage,
+Scalekit handles OAuth for all three connectors -- token storage,
 refresh, and every API call go through actions.execute_tool(). No manual
 token management, no direct API imports.
 

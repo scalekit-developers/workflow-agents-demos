@@ -1,6 +1,6 @@
 # Hermes GitHub Gateway Agent
 
-Connects [Hermes Agent](https://github.com/NousResearch/hermes-agent) to real GitHub tools through a [Scalekit AgentKit](https://docs.scalekit.com/agentkit/overview/) MCP gateway, so Hermes calls tools over MCP with a short-lived, per-user session token instead of a GitHub personal access token sitting in `~/.hermes/config.yaml`.
+Connects [Hermes Agent](https://github.com/NousResearch/hermes-agent) to real GitHub tools through a [Scalekit](https://docs.scalekit.com/agentkit/overview/) MCP gateway, so Hermes calls tools over MCP with a short-lived, per-user session token instead of a GitHub personal access token sitting in `~/.hermes/config.yaml`.
 
 This is a runnable setup script, not a demo shell. It calls the real `scalekit-sdk-python` `actions` / `actions.mcp` API, provisions a connected account, an MCP config, a per-user MCP instance, and a session token, then writes a ready-to-paste Hermes config block.
 

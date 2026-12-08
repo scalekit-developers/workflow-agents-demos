@@ -41,7 +41,7 @@ already succeeded per hire (fingerprinted by name+email+date in create mode,
 by Deel's own contract ID in scan mode -- see state.py), so a retry never
 creates a duplicate Deel record, Notion page, or Slack post.
 
-Scalekit Agent Auth handles OAuth for all connectors -- token storage,
+Scalekit handles OAuth for all connectors -- token storage,
 refresh, and every API call go through actions.execute_tool(). No manual
 token management, no direct API imports.
 

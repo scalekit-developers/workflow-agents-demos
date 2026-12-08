@@ -24,7 +24,7 @@ To explore and run an example project:
 1. **Clone the repository**:
 
    ```bash
-   git clone git@github.com:scalekit-developers/workflow-agents-demos.git
+   git clone https://github.com/scalekit-developers/workflow-agents-demos.git
    cd workflow-agents-demos
    ```
 

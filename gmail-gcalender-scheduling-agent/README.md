@@ -2,7 +2,7 @@
 
 > Watches your Gmail for scheduling requests, checks Google Calendar availability, books the event, and saves a confirmation draft — automatically.
 
-**Built with [Scalekit Agent Auth](https://scalekit.com) + Claude (Anthropic) + Gmail + Google Calendar.**
+**Built with [Scalekit](https://scalekit.com) + Claude (Anthropic) + Gmail + Google Calendar.**
 
 ---
 
@@ -64,7 +64,7 @@ pip install -r requirements.txt
 
 ### 2. Connect Gmail + Google Calendar in Scalekit
 
-Go to your [Scalekit dashboard](https://app.scalekit.com) → **Agent Auth → Connections → + Create Connection**.
+Go to your [Scalekit dashboard](https://app.scalekit.com) → **AgentKit → Connections → + Create Connection**.
 
 - Create a connection named **`gmail`** (Gmail is pre-configured, no OAuth app needed)
 - Create a connection named **`googlecalendar`** for Google Calendar
@@ -78,7 +78,7 @@ cp .env.example .env
 Fill in `.env`:
 
 ```
-SCALEKIT_ENV_URL=https://yourenv.scalekit.dev
+SCALEKIT_ENVIRONMENT_URL=https://yourenv.scalekit.dev
 SCALEKIT_CLIENT_ID=your_client_id
 SCALEKIT_CLIENT_SECRET=your_client_secret
 SCALEKIT_IDENTIFIER=your@email.com
@@ -141,7 +141,7 @@ The agent runs continuously, polling every 60 seconds. Press Ctrl+C to stop.
 
 | Variable | Description |
 |---|---|
-| `SCALEKIT_ENV_URL` | Your Scalekit environment URL, e.g. `https://yourenv.scalekit.dev` |
+| `SCALEKIT_ENVIRONMENT_URL` | Your Scalekit environment URL, e.g. `https://yourenv.scalekit.dev` |
 | `SCALEKIT_CLIENT_ID` | Client ID from Scalekit dashboard → API Credentials |
 | `SCALEKIT_CLIENT_SECRET` | Client secret from Scalekit dashboard → API Credentials |
 | `SCALEKIT_IDENTIFIER` | Email address whose Gmail + Calendar to watch |
@@ -190,7 +190,7 @@ The agent runs continuously, polling every 60 seconds. Press Ctrl+C to stop.
 
 ## SDK Versions
 
-- `scalekit-sdk-python==2.12.0`
+- `scalekit-sdk-python>=2.26.0,<3`
 - `anthropic==0.112.0`
 - `requests==2.32.4`
 - Last verified: 2026-06-25

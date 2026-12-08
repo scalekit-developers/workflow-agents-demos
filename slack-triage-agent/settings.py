@@ -32,7 +32,7 @@ class Settings:
     # ============================================================================
 
     # Scalekit environment URL (e.g., https://myapp.scalekit.com)
-    SCALEKIT_ENV_URL: str = os.getenv("SCALEKIT_ENV_URL", "")
+    SCALEKIT_ENVIRONMENT_URL: str = os.getenv("SCALEKIT_ENVIRONMENT_URL", "")
 
     # Scalekit OAuth client credentials
     SCALEKIT_CLIENT_ID: str = os.getenv("SCALEKIT_CLIENT_ID", "")
@@ -206,7 +206,7 @@ class Settings:
             ValueError: If required configuration is missing
         """
         required_settings = {
-            "SCALEKIT_ENV_URL": cls.SCALEKIT_ENV_URL,
+            "SCALEKIT_ENVIRONMENT_URL": cls.SCALEKIT_ENVIRONMENT_URL,
             "SCALEKIT_CLIENT_ID": cls.SCALEKIT_CLIENT_ID,
             "SCALEKIT_CLIENT_SECRET": cls.SCALEKIT_CLIENT_SECRET,
         }
@@ -259,7 +259,7 @@ class Settings:
             Dictionary of configuration with secrets redacted
         """
         return {
-            "scalekit_configured": bool(cls.SCALEKIT_ENV_URL and cls.SCALEKIT_CLIENT_ID),
+            "scalekit_configured": bool(cls.SCALEKIT_ENVIRONMENT_URL and cls.SCALEKIT_CLIENT_ID),
             "slack_configured": bool(cls.SLACK_SIGNING_SECRET),
             "allowed_channels": cls.ALLOWED_CHANNELS or ["all"],
             "denied_channels": cls.DENIED_CHANNELS or ["none"],

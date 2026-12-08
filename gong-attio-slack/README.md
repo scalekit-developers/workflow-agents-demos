@@ -2,7 +2,7 @@
 
 Fetches yesterday's sales calls from Gong, cross-references deal data from Attio, computes risk scores using LLM analysis (or rule-based fallback), and posts a prioritized risk report to your sales leader's Slack DM.
 
-All OAuth handled by Scalekit Agent Auth. No manual token management. Real data only, no hardcoding, no mocking.
+All OAuth handled by Scalekit. No manual token management. Real data only, no hardcoding, no mocking.
 
 **Key features:**
 - Fetch calls directly from Gong via Scalekit tool
@@ -27,7 +27,7 @@ graph TB
         LLM["OpenRouter LLM"]
     end
 
-    subgraph Scalekit["Scalekit Agent Auth"]
+    subgraph Scalekit["Scalekit"]
         SK_OAUTH["OAuth Token Vault"]
         SK_TOOLS["Tool Executor"]
     end
@@ -93,7 +93,7 @@ graph TB
 **Architecture Layers:**
 
 1. **External Services** - Third-party APIs (Gong, Attio, Slack, LLM)
-2. **Scalekit Agent Auth** - OAuth token vault and tool executor
+2. **Scalekit** - OAuth token vault and tool executor
 3. **Agent Core** - Configuration, logging, auth, analysis, orchestration
 4. **Connector Layer** - Modular API connectors (each handles one service)
 5. **Pipeline Execution** - Sequential steps with error handling
@@ -212,7 +212,7 @@ gong-attio-slack/
 
 ### 1. Set up Scalekit connectors
 
-Go to app.scalekit.com > Agent Auth > Connections and create three connectors:
+Go to app.scalekit.com > AgentKit > Connections and create three connectors:
 
 | Connector | Service | Notes |
 |---|---|---|
@@ -232,7 +232,7 @@ Fill in `.env` with your values:
 
 ```bash
 # Scalekit
-SCALEKIT_ENV_URL=https://your-env.scalekit.dev
+SCALEKIT_ENVIRONMENT_URL=https://your-env.scalekit.dev
 SCALEKIT_CLIENT_ID=skc_xxxxxxxxxxxx
 SCALEKIT_CLIENT_SECRET=your_secret_here
 
@@ -443,7 +443,7 @@ Colors auto-disable if output is not a TTY (CI, file redirect).
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| scalekit-sdk-python | 2.12.0+ | OAuth and Scalekit Actions API |
+| scalekit-sdk-python | >=2.26.0,<3 | OAuth and Scalekit Actions API |
 | python-dotenv | 1.1.0+ | Load .env file |
 | requests | 2.34.0+ | HTTP calls for OpenRouter |
 
@@ -455,7 +455,7 @@ Colors auto-disable if output is not a TTY (CI, file redirect).
 
 | Variable | Example | Notes |
 |----------|---------|-------|
-| SCALEKIT_ENV_URL | https://your-env.scalekit.dev | From Scalekit dashboard |
+| SCALEKIT_ENVIRONMENT_URL | https://your-env.scalekit.dev | From Scalekit dashboard |
 | SCALEKIT_CLIENT_ID | skc_xxxxxxxxxxxx | From Scalekit dashboard |
 | SCALEKIT_CLIENT_SECRET | secret_xxxxxxxxxxxx | Keep secret in .env |
 | GONG_USER | you@company.com | Email or ID for this engineer |
@@ -492,7 +492,7 @@ Colors auto-disable if output is not a TTY (CI, file redirect).
 ## Production Status
 
 - Real Gong, Attio, and Slack API calls (no mocking)
-- Scalekit Agent Auth verified (all 3 connectors)
+- Scalekit verified (all 3 connectors)
 - LLM analysis with rule-based fallback
 - Modular architecture with clean separation of concerns
 - Comprehensive error handling

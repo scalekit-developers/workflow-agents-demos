@@ -2,7 +2,7 @@
 
 > Pull each engineer's open GitHub PRs, GitLab MRs + pipeline status, and in-progress Jira issues, synthesise a standup digest with an LLM, and post it to their own Slack DM. No OAuth token handling in application code. No static or template digests — every run is built from live data.
 
-**Built with [Scalekit Agent Auth](https://scalekit.com).** All OAuth across GitHub, GitLab, Jira, and Slack is managed by Scalekit — per engineer, not a shared service account. The agent never stores or refreshes tokens.
+**Built with [Scalekit](https://scalekit.com).** All OAuth across GitHub, GitLab, Jira, and Slack is managed by Scalekit — per engineer, not a shared service account. The agent never stores or refreshes tokens.
 
 ---
 
@@ -30,7 +30,7 @@ The naive approach — a shared service account with PATs for each system — br
 - GitLab MR `assignee_id` filter requires a username-to-ID mapping you have to maintain
 - Token expiry with no refresh logic means the bot posts nothing on Monday mornings
 
-With Scalekit Agent Auth, each engineer authenticates once per connector. Every subsequent tool call carries their own identity — so `currentUser()` works, author filtering works, and you never maintain a cross-system identity mapping.
+With Scalekit, each engineer authenticates once per connector. Every subsequent tool call carries their own identity — so `currentUser()` works, author filtering works, and you never maintain a cross-system identity mapping.
 
 ---
 
@@ -67,7 +67,7 @@ flowchart TD
 
 ### 1. Create Scalekit connectors
 
-Go to [app.scalekit.com](https://app.scalekit.com) → Agent Auth → Connections and add:
+Go to [app.scalekit.com](https://app.scalekit.com) → AgentKit → Connections and add:
 
 | Connection name | Service | Required scopes |
 |---|---|---|
@@ -181,7 +181,7 @@ Output is structured, colorized, and timestamped — every line is `HH:MM:SS | L
 
 | Variable | Description |
 |---|---|
-| `SCALEKIT_ENV_URL` | Your Scalekit environment URL, e.g. `https://your-env.scalekit.dev` |
+| `SCALEKIT_ENVIRONMENT_URL` | Your Scalekit environment URL, e.g. `https://your-env.scalekit.dev` |
 | `SCALEKIT_CLIENT_ID` | Client ID from Scalekit Settings → API Credentials |
 | `SCALEKIT_CLIENT_SECRET` | Client secret from Scalekit Settings → API Credentials |
 | `OPENROUTER_API_KEY` | OpenRouter API key — required, digests are LLM-only, no fallback formatter |
@@ -231,5 +231,5 @@ Output is structured, colorized, and timestamped — every line is `HH:MM:SS | L
 
 ## SDK Versions
 
-- `scalekit-sdk-python >= 2.12.0`
+- `scalekit-sdk-python>=2.26.0,<3`
 - Last verified: 2026-07-01
