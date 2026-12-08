@@ -134,7 +134,7 @@ pip install -r requirements.txt
 
 Fill in `.env`:
 
-- `SCALEKIT_ENV_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET`: from
+- `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET`: from
   app.scalekit.com → Settings → API Credentials.
 - `RECRUITER_USER`: the identity the agent acts on behalf of. Per-connector
   overrides (`PANDADOC_USER`, `SLACK_USER`, `GMAIL_USER`, `SLACKMCP_USER`)
@@ -250,6 +250,6 @@ running it (e.g. don't run it somewhere that gets killed after a few seconds).
 | `multiple connected accounts found for identifier` | Scalekit found more than one connected account with that identifier across connections for a connector, because `connection_name` wasn't passed to `execute_tool` | Already fixed in every connector file (`connection_name=` is always passed). If you added a new connector call and hit this, you're missing that parameter. As a workaround, check Scalekit dashboard → Connections → (connector) → Connected Accounts for the exact identifier string that shows `Connected`, and set the matching `*_USER` env var to that exact string. |
 | Agent hangs at "Waiting up to Ns for a reaction" | This is expected: `REQUIRE_APPROVAL=true` blocks until someone reacts | React ✅/❌ on the message in Slack, or wait for the timeout, or set `REQUIRE_APPROVAL=false` to skip the gate. |
 | `run_flow.py --help` fails with missing env var errors | An older version parsed settings before argparse | Already fixed: `parse_args()` runs before `_init()`. If you still see this, you're on a stale copy of `run_flow.py`. |
-| Scalekit connection fails with a raw traceback instead of a clean error | An older version didn't wrap `ScalekitClient(...)` construction in try/except | Already fixed in `_init()`. Check `SCALEKIT_ENV_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` if you see this. |
+| Scalekit connection fails with a raw traceback instead of a clean error | An older version didn't wrap `ScalekitClient(...)` construction in try/except | Already fixed in `_init()`. Check `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` if you see this. |
 | `nested venv` / `ensurepip` / `ValueError: failed to parse CPython sys.version` on `pip install` | A venv was created while an Anaconda/conda environment was already activated in the shell | Deactivate all shells (`conda deactivate`, `deactivate`) first, then create the venv directly from a Homebrew/system Python, e.g. `/opt/homebrew/bin/python3.13 -m venv .venv`. |
 

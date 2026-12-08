@@ -4,7 +4,7 @@
 
 An agent that runs on behalf of a PMM (Product Marketing Manager): fetches Gong calls with configured competitor mentions from the last lookback window, looks up each mentioned competitor's battlecard page in Notion, and DMs each affected sales rep ONE digest message per cycle covering every call and competitor they were involved with (not one DM per call).
 
-All three services are connected through [Scalekit Agent Auth](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
+All three services are connected through [Scalekit](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
 
 
 ## What It Does
@@ -29,7 +29,7 @@ graph TB
         SLACK["Slack API<br/>(SlackMCP -- rep DMs)"]
     end
 
-    subgraph Scalekit["Scalekit Agent Auth"]
+    subgraph Scalekit["Scalekit"]
         OAUTH["OAuth Token Vault"]
         TOOLS["Tool Executor<br/>actions.execute_tool()"]
     end
@@ -70,7 +70,7 @@ graph TB
 - Python 3.11+
 - A [Scalekit](https://scalekit.com) account (free tier works)
 - **A Gong account with a Gong connection set up in your Scalekit dashboard.** This is the one connector this agent cannot function without. To connect Gong:
-  1. In the Scalekit dashboard, add a Gong connection under Agent Auth > Connections.
+  1. In the Scalekit dashboard, add a Gong connection under AgentKit > Connections.
   2. Complete Gong's auth flow (Gong's API uses Basic Auth with an access key/secret pair generated in Gong's own admin settings, per the tool catalog's `auth.strategy: BASIC` -- see your Gong account's API settings).
   3. Copy the exact connection name Scalekit shows you into `GONG_CONNECTOR` in `.env`.
   4. Ensure the Gong account has at least one Tracker configured for each competitor you want detected via tracker hits (see [Mention Detection](#mention-detection) below) -- trackers are optional (transcript text-scan is a fallback), but far more reliable and much cheaper to query at scale.
@@ -111,7 +111,7 @@ Fill in your credentials. See `.env.example` for all available options.
 
 ### 3. Set up Scalekit connectors
 
-In the [Scalekit dashboard](https://scalekit.com), add three connections under Agent Auth > Connections: **Gong**, an MCP-variant **Notion** connection, and an MCP-variant **Slack** connection.
+In the [Scalekit dashboard](https://scalekit.com), add three connections under AgentKit > Connections: **Gong**, an MCP-variant **Notion** connection, and an MCP-variant **Slack** connection.
 
 **Gong**: See [Prerequisites](#prerequisites) above -- this is the connector requiring the most setup.
 
@@ -179,7 +179,7 @@ Environment variables (set in `.env`):
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `SCALEKIT_ENV_URL` | - | Required: your Scalekit workspace URL |
+| `SCALEKIT_ENVIRONMENT_URL` | - | Required: your Scalekit workspace URL |
 | `SCALEKIT_CLIENT_ID` | - | Required: Scalekit client ID |
 | `SCALEKIT_CLIENT_SECRET` | - | Required: Scalekit client secret |
 | `GONG_USER` | - | Required: identity used to authorize Gong |

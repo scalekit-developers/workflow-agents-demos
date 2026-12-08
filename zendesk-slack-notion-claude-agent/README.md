@@ -2,7 +2,7 @@
 
 An agent that automates support ticket triage by classifying Zendesk tickets with an LLM, searching a Notion knowledge base for matching articles, routing structured alerts to the right Slack channel, and updating the ticket with tags, priority, and an internal note.
 
-All three services are connected through [Scalekit Agent Auth](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
+All three services are connected through [Scalekit](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
 
 ## What It Does
 
@@ -31,7 +31,7 @@ graph TB
         LLM["OpenRouter LLM"]
     end
 
-    subgraph Scalekit["Scalekit Agent Auth"]
+    subgraph Scalekit["Scalekit"]
         OAUTH["OAuth Token Vault"]
         TOOLS["Tool Executor"]
     end
@@ -88,7 +88,7 @@ Fill in your credentials. See `.env.example` for all available options.
 
 ### 3. Set up Scalekit connectors
 
-In the [Scalekit dashboard](https://scalekit.com), add three connectors under Agent Auth > Connections:
+In the [Scalekit dashboard](https://scalekit.com), add three connectors under AgentKit > Connections:
 
 **Zendesk** - Enter your Zendesk email and API token. The subdomain must match your Zendesk account (e.g., `yourcompany` for `yourcompany.zendesk.com`).
 
@@ -140,7 +140,7 @@ Environment variables (set in `.env`):
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `SCALEKIT_ENV_URL` | — | Required: Your Scalekit workspace URL |
+| `SCALEKIT_ENVIRONMENT_URL` | — | Required: Your Scalekit workspace URL |
 | `SCALEKIT_CLIENT_ID` | — | Required: Scalekit client ID |
 | `SCALEKIT_CLIENT_SECRET` | — | Required: Scalekit client secret |
 | `ZENDESK_USER` | — | Required: Email used to authorize Zendesk |

@@ -34,7 +34,7 @@ class ScalekitConnector:
     def __init__(self):
         """Initialize ScalekitClient from env vars and load the idempotency store."""
         self.client = ScalekitClient(
-            env_url=Settings.SCALEKIT_ENV_URL,
+            env_url=Settings.SCALEKIT_ENVIRONMENT_URL,
             client_id=Settings.SCALEKIT_CLIENT_ID,
             client_secret=Settings.SCALEKIT_CLIENT_SECRET,
         )

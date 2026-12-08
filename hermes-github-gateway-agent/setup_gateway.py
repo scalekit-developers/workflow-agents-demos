@@ -49,7 +49,7 @@ def main() -> int:
     identifier = args.identifier
 
     print("Hermes GitHub Gateway — setup")
-    print(f"  Scalekit env:  {Settings.SCALEKIT_ENV_URL}")
+    print(f"  Scalekit env:  {Settings.SCALEKIT_ENVIRONMENT_URL}")
     print(f"  Connection:    {Settings.SCALEKIT_GITHUB_CONNECTION}")
     print(f"  Identifier:    {identifier}")
     print(f"  Tools exposed: {', '.join(Settings.MCP_TOOLS)}")

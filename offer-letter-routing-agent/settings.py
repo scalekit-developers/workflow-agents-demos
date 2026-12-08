@@ -7,7 +7,7 @@ class Settings:
     """Load and validate all environment variables at startup."""
 
     def __init__(self):
-        self.SCALEKIT_ENV_URL = os.environ.get("SCALEKIT_ENV_URL")
+        self.SCALEKIT_ENVIRONMENT_URL = os.environ.get("SCALEKIT_ENVIRONMENT_URL")
         self.SCALEKIT_CLIENT_ID = os.environ.get("SCALEKIT_CLIENT_ID")
         self.SCALEKIT_CLIENT_SECRET = os.environ.get("SCALEKIT_CLIENT_SECRET")
 
@@ -79,8 +79,8 @@ class Settings:
         """Fail fast if required vars are missing."""
         missing = []
 
-        if not self.SCALEKIT_ENV_URL:
-            missing.append("SCALEKIT_ENV_URL")
+        if not self.SCALEKIT_ENVIRONMENT_URL:
+            missing.append("SCALEKIT_ENVIRONMENT_URL")
         if not self.SCALEKIT_CLIENT_ID:
             missing.append("SCALEKIT_CLIENT_ID")
         if not self.SCALEKIT_CLIENT_SECRET:

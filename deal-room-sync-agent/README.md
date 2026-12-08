@@ -4,7 +4,7 @@
 
 An agent that runs on behalf of an Account Executive (AE): pulls opportunity context from Salesforce (stage, amount, close date, next steps), captures key decisions from relevant Slack discussion, and syncs a running summary into the opportunity's Google Drive deal room doc as a comment log.
 
-All three services are connected through [Scalekit Agent Auth](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
+All three services are connected through [Scalekit](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
 
 ## What It Does
 
@@ -28,7 +28,7 @@ graph TB
         GD["Google Drive API<br/>(comments only, see Known Limitations)"]
     end
 
-    subgraph Scalekit["Scalekit Agent Auth"]
+    subgraph Scalekit["Scalekit"]
         OAUTH["OAuth Token Vault"]
         TOOLS["Tool Executor<br/>actions.execute_tool()"]
     end
@@ -93,7 +93,7 @@ Fill in your credentials. See `.env.example` for all available options.
 
 ### 3. Set up Scalekit connectors
 
-In the [Scalekit dashboard](https://scalekit.com), add three connections under Agent Auth > Connections: **Salesforce**, a **Slack** MCP variant, and **Google Drive**.
+In the [Scalekit dashboard](https://scalekit.com), add three connections under AgentKit > Connections: **Salesforce**, a **Slack** MCP variant, and **Google Drive**.
 
 **Salesforce**: Complete the OAuth flow. Grant read (and ideally write, if you plan to extend this agent) access to the Opportunity object.
 
@@ -148,7 +148,7 @@ Environment variables (set in `.env`):
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `SCALEKIT_ENV_URL` | - | Required: your Scalekit workspace URL |
+| `SCALEKIT_ENVIRONMENT_URL` | - | Required: your Scalekit workspace URL |
 | `SCALEKIT_CLIENT_ID` | - | Required: Scalekit client ID |
 | `SCALEKIT_CLIENT_SECRET` | - | Required: Scalekit client secret |
 | `SALESFORCE_USER` | - | Required: identity used to authorize Salesforce |

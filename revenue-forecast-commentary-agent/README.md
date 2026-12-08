@@ -4,7 +4,7 @@
 
 An agent that runs on behalf of a RevOps analyst: pulls open pipeline by stage from Salesforce and HubSpot, calculates coverage ratios, flags at-risk segments, drafts commentary, posts it to Slack, and logs a pipeline snapshot to Google Sheets.
 
-All four services are connected through [Scalekit Agent Auth](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
+All four services are connected through [Scalekit](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
 
 ## What It Does
 
@@ -31,7 +31,7 @@ graph TB
         LLM["OpenRouter LLM<br/>(optional polish pass)"]
     end
 
-    subgraph Scalekit["Scalekit Agent Auth"]
+    subgraph Scalekit["Scalekit"]
         OAUTH["OAuth Token Vault"]
         TOOLS["Tool Executor<br/>actions.execute_tool()"]
     end
@@ -98,7 +98,7 @@ Fill in your credentials. See `.env.example` for all available options.
 
 ### 3. Set up Scalekit connectors
 
-In the [Scalekit dashboard](https://scalekit.com), add four connections under Agent Auth > Connections: **Salesforce**, **HubSpot**, a **Slack** MCP variant, and **Google Sheets**.
+In the [Scalekit dashboard](https://scalekit.com), add four connections under AgentKit > Connections: **Salesforce**, **HubSpot**, a **Slack** MCP variant, and **Google Sheets**.
 
 **Salesforce**: Complete the OAuth flow. Grant read access to the Opportunity object.
 
@@ -176,7 +176,7 @@ Environment variables (set in `.env`):
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `SCALEKIT_ENV_URL` | - | Required: your Scalekit workspace URL |
+| `SCALEKIT_ENVIRONMENT_URL` | - | Required: your Scalekit workspace URL |
 | `SCALEKIT_CLIENT_ID` | - | Required: Scalekit client ID |
 | `SCALEKIT_CLIENT_SECRET` | - | Required: Scalekit client secret |
 | `SALESFORCE_USER` | - | Required: identity used to authorize Salesforce |

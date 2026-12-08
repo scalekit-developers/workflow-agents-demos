@@ -4,7 +4,7 @@
 
 An agent that runs on behalf of one employee: resolves them to a real worker in Deel, validates the requested leave against their real remaining balance, submits a real time-off request in Deel, blocks their Google Calendar for the requested dates, and DMs their manager in Slack. Insufficient balance or invalid dates are rejected before any write happens.
 
-All three services are connected through [Scalekit Agent Auth](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
+All three services are connected through [Scalekit](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
 
 
 
@@ -34,7 +34,7 @@ graph TB
         SL["Slack API (SlackMCP)"]
     end
 
-    subgraph Scalekit["Scalekit Agent Auth"]
+    subgraph Scalekit["Scalekit"]
         OAUTH["OAuth Token Vault"]
         TOOLS["Tool Executor<br/>actions.execute_tool()"]
     end
@@ -137,7 +137,7 @@ Fill in your credentials. See `.env.example` for all available options.
 
 ### 3. Set up Scalekit connectors
 
-In the [Scalekit dashboard](https://scalekit.com), add three connections under Agent Auth > Connections: **Deel** (the `DEELMCP` connector), **Google Calendar**, and an MCP-variant **Slack** connection.
+In the [Scalekit dashboard](https://scalekit.com), add three connections under AgentKit > Connections: **Deel** (the `DEELMCP` connector), **Google Calendar**, and an MCP-variant **Slack** connection.
 
 **Deel**: Complete the OAuth flow via the `DEELMCP` connector. Grant read/write access to workers and time-off requests.
 
@@ -166,7 +166,7 @@ Environment variables (set in `.env`):
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `SCALEKIT_ENV_URL` | - | Required: your Scalekit workspace URL |
+| `SCALEKIT_ENVIRONMENT_URL` | - | Required: your Scalekit workspace URL |
 | `SCALEKIT_CLIENT_ID` | - | Required: Scalekit client ID |
 | `SCALEKIT_CLIENT_SECRET` | - | Required: Scalekit client secret |
 | `DEEL_USER` | - | Required: identity used to authorize Deel (often a People Ops admin) |

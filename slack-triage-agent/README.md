@@ -110,7 +110,7 @@ Edit `.env`:
 
 ```env
 # Scalekit credentials (from app.scalekit.com)
-SCALEKIT_ENV_URL=https://api.example.scalekit.com
+SCALEKIT_ENVIRONMENT_URL=https://api.example.scalekit.com
 SCALEKIT_CLIENT_ID=skc_abcd1234xyz
 SCALEKIT_CLIENT_SECRET=test_xxxxx
 
@@ -193,7 +193,7 @@ Messages are classified and routed based on keywords:
 
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
-| SCALEKIT_ENV_URL | Yes | — | Scalekit environment URL |
+| SCALEKIT_ENVIRONMENT_URL | Yes | — | Scalekit environment URL |
 | SCALEKIT_CLIENT_ID | Yes | — | Scalekit client ID |
 | SCALEKIT_CLIENT_SECRET | Yes | — | Scalekit client secret |
 | SCALEKIT_SLACK_CONNECTION | Yes | — | Slack connector name in Scalekit |
@@ -279,7 +279,7 @@ Response time: ~1 second
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| scalekit-sdk-python | 2.12.0+ | OAuth & Actions API |
+| scalekit-sdk-python | >=2.26.0,<3 | OAuth & Actions API |
 | langgraph | 0.1+ | Message routing graph |
 | flask | 3.0+ | Health endpoint |
 | langchain | 0.2+ | LLM integration |

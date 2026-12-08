@@ -18,7 +18,7 @@ class Config:
     def __init__(self):
         """Load configuration from environment variables."""
         # Scalekit
-        self.scalekit_env_url = os.environ.get("SCALEKIT_ENV_URL")
+        self.scalekit_env_url = os.environ.get("SCALEKIT_ENVIRONMENT_URL")
         self.scalekit_client_id = os.environ.get("SCALEKIT_CLIENT_ID")
         self.scalekit_client_secret = os.environ.get("SCALEKIT_CLIENT_SECRET")
 
@@ -29,7 +29,7 @@ class Config:
         self.notion_user = os.environ.get("NOTION_USER")
 
         # Connector names -- must match the EXACT connection name shown in the
-        # Scalekit dashboard under Agent Auth > Connections. Scalekit
+        # Scalekit dashboard under AgentKit > Connections. Scalekit
         # auto-suffixes these per workspace (e.g. "github-a1b2c3d4"), so there
         # is deliberately no default: a hardcoded guess would point at a
         # connection that does not exist in the reader's workspace and fail
@@ -94,7 +94,7 @@ class Config:
         errors = []
 
         if not self.scalekit_env_url:
-            errors.append("SCALEKIT_ENV_URL")
+            errors.append("SCALEKIT_ENVIRONMENT_URL")
         if not self.scalekit_client_id:
             errors.append("SCALEKIT_CLIENT_ID")
         if not self.scalekit_client_secret:

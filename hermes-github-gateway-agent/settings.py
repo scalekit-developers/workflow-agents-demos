@@ -2,7 +2,7 @@
 settings.py - Configuration Management for Hermes GitHub Gateway Agent
 
 Centralizes environment configuration for the setup script that provisions
-a Scalekit AgentKit MCP gateway and points Hermes Agent's config.yaml at it.
+a Scalekit MCP gateway and points Hermes Agent's config.yaml at it.
 
 Uses python-dotenv to load from .env; raises where a value is required and
 missing rather than silently defaulting to something unsafe.
@@ -31,7 +31,7 @@ class Settings:
     # ============================================================================
 
     # Scalekit environment URL (e.g., https://your-env.scalekit.com)
-    SCALEKIT_ENV_URL: str = os.getenv("SCALEKIT_ENVIRONMENT_URL", os.getenv("SCALEKIT_ENV_URL", ""))
+    SCALEKIT_ENVIRONMENT_URL: str = os.getenv("SCALEKIT_ENVIRONMENT_URL", "")
 
     # Scalekit OAuth client credentials (from your Scalekit dashboard)
     SCALEKIT_CLIENT_ID: str = os.getenv("SCALEKIT_CLIENT_ID", "")
@@ -86,7 +86,7 @@ class Settings:
     def validate(cls) -> None:
         """Raise a clear error for anything required that's missing."""
         missing = []
-        if not cls.SCALEKIT_ENV_URL:
+        if not cls.SCALEKIT_ENVIRONMENT_URL:
             missing.append("SCALEKIT_ENVIRONMENT_URL")
         if not cls.SCALEKIT_CLIENT_ID:
             missing.append("SCALEKIT_CLIENT_ID")

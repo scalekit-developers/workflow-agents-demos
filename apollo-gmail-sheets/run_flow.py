@@ -4,7 +4,7 @@ Outbound Prospecting Agent: Apollo -> Gmail -> Google Sheets
 Searches Apollo for ICP-matched prospects, drafts personalized Gmail outreach,
 and logs everything to a Google Sheets tracker.
 
-Scalekit Agent Auth handles OAuth for Apollo, Gmail, and Google Sheets via
+Scalekit handles OAuth for Apollo, Gmail, and Google Sheets via
 execute_tool(). No token management needed in application code.
 
 LLM email drafting uses OpenRouter when OPENROUTER_API_KEY is set.
@@ -123,7 +123,7 @@ except ValueError as exc:
 from scalekit import ScalekitClient
 
 sk = ScalekitClient(
-    env_url=settings.SCALEKIT_ENV_URL,
+    env_url=settings.SCALEKIT_ENVIRONMENT_URL,
     client_id=settings.SCALEKIT_CLIENT_ID,
     client_secret=settings.SCALEKIT_CLIENT_SECRET,
 )
@@ -153,7 +153,7 @@ def _banner() -> None:
     print(f"{CYAN}{BOLD}  Outbound Prospecting Agent{RESET}")
     print(f"{GREY}  Apollo → Gmail Drafts → Google Sheets via Scalekit{RESET}")
     print(line)
-    print(f"  {GREY}Environment  :{RESET} {WHITE}{settings.SCALEKIT_ENV_URL}{RESET}")
+    print(f"  {GREY}Environment  :{RESET} {WHITE}{settings.SCALEKIT_ENVIRONMENT_URL}{RESET}")
     print(f"  {GREY}Apollo       :{RESET} {WHITE}{settings.APOLLO_USER} / {settings.APOLLO_CONNECTION_NAME}{RESET}")
     print(f"  {GREY}Gmail        :{RESET} {WHITE}{settings.GMAIL_USER} / {settings.GMAIL_CONNECTION_NAME}{RESET}")
     print(f"  {GREY}Sheets       :{RESET} {WHITE}{settings.SHEETS_USER} / {settings.SHEETS_CONNECTION_NAME}{RESET}")
@@ -206,7 +206,7 @@ def ensure_authorized(connector: str) -> None:
     except ScalekitNotFoundException:
         log.error(
             "%s  %s — connector '%s' not found in Scalekit.\n"
-            "       Go to app.scalekit.com → Agent Auth → Connections and add it,\n"
+            "       Go to app.scalekit.com → AgentKit → Connections and add it,\n"
             "       then set %s_CONNECTION_NAME in .env to the exact connector name.",
             ICONS["error"], connector, connection_name, connector.upper()
         )
@@ -538,7 +538,7 @@ def main() -> None:
         for c in missing_critical:
             log.error(
                 "%s  %s is unavailable — cannot continue.\n"
-                "       Add connector '%s' in Scalekit → Agent Auth → Connections,\n"
+                "       Add connector '%s' in Scalekit → AgentKit → Connections,\n"
                 "       authorize it, then set %s_CONNECTION_NAME in .env.",
                 ICONS["error"], c, CONNECTORS[c][1], c.upper()
             )
@@ -571,7 +571,7 @@ def main() -> None:
         if not sheets_connector_ok:
             log.warning(
                 "%s  Google Sheets connector unavailable — results will be saved to CSV.\n"
-                "       Add 'googlesheets' connector in Scalekit → Agent Auth → Connections.",
+                "       Add 'googlesheets' connector in Scalekit → AgentKit → Connections.",
                 ICONS["warn"]
             )
         else:

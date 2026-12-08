@@ -5,12 +5,12 @@ class SlackConnector:
     """Send messages and reports to Slack."""
 
     def __init__(self, connect, user_id: str):
-        self.connect = connect
+        self.actions = connect
         self.user_id = user_id
 
     def send_message(self, channel: str, text: str) -> dict:
         """Send a message to a Slack channel."""
-        result = self.connect.execute_tool(
+        result = self.actions.execute_tool(
             tool_name="slack_send_message",
             identifier=self.user_id,
             tool_input={"channel": channel, "text": text},
@@ -20,7 +20,7 @@ class SlackConnector:
 
     def send_dm(self, user_id: str, text: str) -> dict:
         """Send a direct message to a Slack user."""
-        result = self.connect.execute_tool(
+        result = self.actions.execute_tool(
             tool_name="slack_send_message",
             identifier=self.user_id,
             tool_input={"channel": user_id, "text": text},

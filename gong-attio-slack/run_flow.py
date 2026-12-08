@@ -4,7 +4,7 @@ Deal Intelligence Agent: Gong to Attio to Slack
 Fetches yesterday's sales calls from Gong, cross-references deal data from Attio,
 computes risk scores, and posts prioritized risk report to Slack DM.
 
-All OAuth handled by Scalekit Agent Auth. LLM analysis via OpenRouter with
+All OAuth handled by Scalekit. LLM analysis via OpenRouter with
 rule-based fallback. No hardcoded data, no manual token management.
 
 Setup:
@@ -35,9 +35,9 @@ def _init():
     sk = scalekit.client.ScalekitClient(
         client_id=settings.SCALEKIT_CLIENT_ID,
         client_secret=settings.SCALEKIT_CLIENT_SECRET,
-        env_url=settings.SCALEKIT_ENV_URL,
+        env_url=settings.SCALEKIT_ENVIRONMENT_URL,
     )
-    return settings, logger, sk.connect
+    return settings, logger, sk.actions
 
 
 def main() -> int:

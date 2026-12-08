@@ -8,7 +8,7 @@ Polls Google Calendar for upcoming external meetings. For each one it:
   4. Slack DMs the brief to the AE before the call starts
 
 All OAuth — Google Calendar, Granola, Attio, Slack — is handled by
-Scalekit Agent Auth via actions.execute_tool(). No manual token management.
+Scalekit via actions.execute_tool(). No manual token management.
 
 Run once:
   python run_flow.py
@@ -78,7 +78,7 @@ log = logging.getLogger("granola-prep-agent")
 _REQUIRED = [
     "SCALEKIT_CLIENT_ID",
     "SCALEKIT_CLIENT_SECRET",
-    "SCALEKIT_ENV_URL",
+    "SCALEKIT_ENVIRONMENT_URL",
     "AE_EMAIL",
     "SLACK_DM_USER",
     "CALENDAR_USER",
@@ -128,7 +128,7 @@ def _get_client() -> ScalekitClient:
         _sk_client = ScalekitClient(
             client_id=os.environ["SCALEKIT_CLIENT_ID"],
             client_secret=os.environ["SCALEKIT_CLIENT_SECRET"],
-            env_url=os.environ["SCALEKIT_ENV_URL"],
+            env_url=os.environ["SCALEKIT_ENVIRONMENT_URL"],
         )
     return _sk_client
 
@@ -590,7 +590,7 @@ def send_slack_brief(event: dict, brief: str, deal: dict, granola_notes: list[di
         f"\n👥 *Attendees:* {', '.join(event['external_emails'])}"
         f"{granola_line}"
         f"\n\n{brief}"
-        f"\n\n_Powered by Google Calendar + Granola + Attio + Scalekit Agent Auth_"
+        f"\n\n_Powered by Google Calendar + Granola + Attio + Scalekit_"
     )
 
     if SLACK_CONNECTOR in _unavailable:

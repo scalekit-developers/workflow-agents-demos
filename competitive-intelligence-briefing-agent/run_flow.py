@@ -8,7 +8,7 @@ mentioned competitor's battlecard page in Notion, and DMs each affected sales
 rep ONE digest message per cycle covering every call and competitor they were
 involved with (not one DM per call).
 
-Scalekit Agent Auth handles OAuth for all three connectors -- token storage,
+Scalekit handles OAuth for all three connectors -- token storage,
 refresh, and every API call go through actions.execute_tool(). No manual
 token management, no direct API imports.
 
@@ -438,7 +438,7 @@ def main() -> int:
                 f"Gong is not configured in this Scalekit workspace: {e}\n"
                 f"This agent cannot fetch competitor-mention calls until GONG is "
                 f"connected. In the Scalekit dashboard, add a Gong connection under "
-                f"Agent Auth > Connections, complete its OAuth/API-key flow, then set "
+                f"AgentKit > Connections, complete its OAuth/API-key flow, then set "
                 f"GONG_CONNECTOR to the exact connection name shown there. See README "
                 f"Prerequisites for details."
             )

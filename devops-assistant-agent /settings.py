@@ -11,7 +11,7 @@ log = logging.getLogger("poller")
 
 
 class Settings:
-    SCALEKIT_ENV_URL: str = os.getenv("SCALEKIT_ENV_URL", "")
+    SCALEKIT_ENVIRONMENT_URL: str = os.getenv("SCALEKIT_ENVIRONMENT_URL", "")
     SCALEKIT_CLIENT_ID: str = os.getenv("SCALEKIT_CLIENT_ID", "")
     SCALEKIT_CLIENT_SECRET: str = os.getenv("SCALEKIT_CLIENT_SECRET", "")
 
@@ -48,7 +48,7 @@ class Settings:
     def validate(cls) -> None:
         """Raise ValueError listing all missing required env vars before any API call is made."""
         required = {
-            "SCALEKIT_ENV_URL": cls.SCALEKIT_ENV_URL,
+            "SCALEKIT_ENVIRONMENT_URL": cls.SCALEKIT_ENVIRONMENT_URL,
             "SCALEKIT_CLIENT_ID": cls.SCALEKIT_CLIENT_ID,
             "SCALEKIT_CLIENT_SECRET": cls.SCALEKIT_CLIENT_SECRET,
             "GITHUB_IDENTIFIER": cls.GITHUB_IDENTIFIER,

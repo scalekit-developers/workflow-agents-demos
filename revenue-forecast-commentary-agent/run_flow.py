@@ -19,7 +19,7 @@ a real change detector rather than a once-per-calendar-period digest for
 changes at this granularity: run it continuously and it stays quiet until a
 stage's aggregate numbers actually move.
 
-Scalekit Agent Auth handles OAuth for all four connectors -- token storage,
+Scalekit handles OAuth for all four connectors -- token storage,
 refresh, and every API call go through actions.execute_tool(). No manual
 token management, no direct API imports.
 

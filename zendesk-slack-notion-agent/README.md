@@ -179,7 +179,7 @@ Check these after the first poll cycle completes:
 
 ## SDK versions
 
-- `scalekit-sdk-python >= 2.12.0`
+- `scalekit-sdk-python>=2.26.0,<3`
 - `google-adk >= 2.3.0`
 - Last verified: 2026-06-19
 
@@ -193,7 +193,7 @@ Copy `.env.example` to `.env` and fill in the values below.
 
 | Variable | Description |
 |----------|-------------|
-| `SCALEKIT_ENV_URL` | Your Scalekit environment URL, e.g. `https://your-env.scalekit.dev` |
+| `SCALEKIT_ENVIRONMENT_URL` | Your Scalekit environment URL, e.g. `https://your-env.scalekit.dev` |
 | `SCALEKIT_CLIENT_ID` | Client ID from your Scalekit app |
 | `SCALEKIT_CLIENT_SECRET` | Client secret from your Scalekit app |
 | `ZENDESK_IDENTIFIER` | Identifier that resolves the Zendesk connected account in Scalekit |

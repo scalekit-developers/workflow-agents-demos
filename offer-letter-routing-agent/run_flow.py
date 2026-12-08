@@ -67,16 +67,16 @@ def _init():
         sk = scalekit.client.ScalekitClient(
             client_id=settings.SCALEKIT_CLIENT_ID,
             client_secret=settings.SCALEKIT_CLIENT_SECRET,
-            env_url=settings.SCALEKIT_ENV_URL,
+            env_url=settings.SCALEKIT_ENVIRONMENT_URL,
         )
     except Exception as e:
         logger.error(
-            f"Failed to connect to Scalekit at {settings.SCALEKIT_ENV_URL}: {e}\n"
-            f"Check SCALEKIT_ENV_URL, SCALEKIT_CLIENT_ID, and SCALEKIT_CLIENT_SECRET in .env"
+            f"Failed to connect to Scalekit at {settings.SCALEKIT_ENVIRONMENT_URL}: {e}\n"
+            f"Check SCALEKIT_ENVIRONMENT_URL, SCALEKIT_CLIENT_ID, and SCALEKIT_CLIENT_SECRET in .env"
         )
         sys.exit(1)
 
-    return settings, logger, sk.connect
+    return settings, logger, sk.actions
 
 
 def parse_args() -> argparse.Namespace:

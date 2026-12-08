@@ -1,4 +1,4 @@
-scalekit-sdk-python>=2.16.0
+scalekit-sdk-python>=2.26.0,<3
 python-dotenv>=1.0
 pytest>=8.2
 

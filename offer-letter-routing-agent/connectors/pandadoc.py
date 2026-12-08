@@ -29,7 +29,7 @@ class PandaDocConnector:
         "multiple connected accounts found" if that identifier happens to be
         registered under more than one connection for this connector.
         """
-        self.connect = connect
+        self.actions = connect
         self.user_id = user_id
         self.connection_name = connection_name
 
@@ -52,7 +52,7 @@ class PandaDocConnector:
         PandaDoc's own default role name, not a placeholder).
         """
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="pandadocmcp_documents_create",
                 identifier=self.user_id,
                 connection_name=self.connection_name,
@@ -89,7 +89,7 @@ class PandaDocConnector:
     def send(self, document_id: str, message: str, subject: str) -> bool:
         """Send a draft document to its recipients for review and signature."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="pandadocmcp_documents_send",
                 identifier=self.user_id,
                 connection_name=self.connection_name,
@@ -113,7 +113,7 @@ class PandaDocConnector:
     def get_status(self, document_id: str) -> Optional[str]:
         """Get the current status of a document (Draft, Sent, Completed, etc.)."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="pandadocmcp_documents_status_get",
                 identifier=self.user_id,
                 connection_name=self.connection_name,
@@ -129,7 +129,7 @@ class PandaDocConnector:
     def get_details(self, document_id: str) -> Optional[dict]:
         """Get full details for a document, including recipients and fields."""
         try:
-            result = self.connect.execute_tool(
+            result = self.actions.execute_tool(
                 tool_name="pandadocmcp_documents_details_get",
                 identifier=self.user_id,
                 connection_name=self.connection_name,

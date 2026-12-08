@@ -2,7 +2,7 @@
 
 > Watches resolved Freshdesk tickets, reads CSAT survey results, and uses Gemini (via Google ADK) to decide whether to thank and close or reopen and apologize. No manual ticket review needed.
 
-**Built with [Google ADK](https://google.github.io/adk-docs/) + [Scalekit Agent Auth](https://scalekit.com) + Freshdesk.**
+**Built with [Google ADK](https://google.github.io/adk-docs/) + [Scalekit](https://scalekit.com) + Freshdesk.**
 
 **Template:** [scalekit.com/agent-templates/freshdesk-csat-agent](https://www.scalekit.com/agent-templates/freshdesk-csat-agent)
 
@@ -77,7 +77,7 @@ cp .env.example .env
 Fill in `.env`:
 
 ```
-SCALEKIT_ENV_URL=https://yourenv.scalekit.dev
+SCALEKIT_ENVIRONMENT_URL=https://yourenv.scalekit.dev
 SCALEKIT_CLIENT_ID=your_client_id
 SCALEKIT_CLIENT_SECRET=your_client_secret
 FRESHDESK_IDENTIFIER=your@email.com
@@ -142,7 +142,7 @@ The agent runs continuously, polling every 60 seconds by default. Press Ctrl+C t
 
 | Variable | Description |
 |---|---|
-| `SCALEKIT_ENV_URL` | Your Scalekit environment URL, e.g. `https://yourenv.scalekit.dev` |
+| `SCALEKIT_ENVIRONMENT_URL` | Your Scalekit environment URL, e.g. `https://yourenv.scalekit.dev` |
 | `SCALEKIT_CLIENT_ID` | Client ID from Scalekit dashboard > API Credentials |
 | `SCALEKIT_CLIENT_SECRET` | Client secret from Scalekit dashboard > API Credentials |
 | `FRESHDESK_IDENTIFIER` | Email tied to your Freshdesk connected account in Scalekit |
@@ -183,7 +183,7 @@ The agent only processes tickets with status 4 (Resolved). It sets status to 5 (
 | Error | Cause | Fix |
 |---|---|---|
 | `Missing required env vars` | `.env` not configured | Copy `.env.example` to `.env` and fill in all values |
-| `Cannot connect to Scalekit` | Wrong Scalekit credentials | Check `SCALEKIT_ENV_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` |
+| `Cannot connect to Scalekit` | Wrong Scalekit credentials | Check `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` |
 | `Freshdesk tool failed` | Freshdesk not connected in Scalekit | Connect Freshdesk account in Scalekit dashboard for `FRESHDESK_IDENTIFIER` |
 | `Missing key inputs argument` | Missing Google API key | Set `GOOGLE_ADK_API_KEY` in `.env` |
 | `ADK returned no decision` | Gemini quota or API key issue | Check `GOOGLE_ADK_API_KEY`; agent retries with fallback models |
@@ -197,6 +197,6 @@ The agent only processes tickets with status 4 (Resolved). It sets status to 5 (
 ## SDK Versions
 
 - `google-adk==1.28.1`
-- `scalekit-sdk-python==2.12.0`
+- `scalekit-sdk-python>=2.26.0,<3`
 - `python-dotenv==1.2.1`
 - Last verified: 2026-06-23

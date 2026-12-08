@@ -4,7 +4,7 @@
 
 An agent that runs on behalf of a release manager: resolves the commit range for a release, collects the pull requests merged in it, groups them by feature / fix / chore, links each to its Linear issue, and publishes the changelog to a Confluence page and a Notion doc.
 
-All four services are connected through [Scalekit Agent Auth](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
+All four services are connected through [Scalekit](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
 
 ## What It Does
 
@@ -30,7 +30,7 @@ graph TB
         NO["Notion API<br/>(pages + blocks)"]
     end
 
-    subgraph Scalekit["Scalekit Agent Auth"]
+    subgraph Scalekit["Scalekit"]
         OAUTH["OAuth Token Vault"]
         TOOLS["Tool Executor<br/>actions.execute_tool()"]
     end
@@ -96,7 +96,7 @@ Fill in your credentials. See `.env.example` for all available options.
 
 ### 3. Set up Scalekit connectors
 
-In the [Scalekit dashboard](https://scalekit.com), add connections under Agent Auth > Connections for each service you plan to use.
+In the [Scalekit dashboard](https://scalekit.com), add connections under AgentKit > Connections for each service you plan to use.
 
 **GitHub**: Complete the OAuth flow with read access to the repository.
 
@@ -106,7 +106,7 @@ In the [Scalekit dashboard](https://scalekit.com), add connections under Agent A
 
 **Notion**: Complete the OAuth flow, and **share the destination page with the integration** — Notion scopes access per page, so an unshared parent page returns "not found" even with a valid token.
 
-**Copy the exact connection names** shown in your dashboard into `.env`. Scalekit auto-suffixes connection names per workspace (e.g. `github-a1b2c3d4`, `confluence-e5f6g7h8`), so the generic provider labels usually will not work — check yours under Agent Auth > Connections.
+**Copy the exact connection names** shown in your dashboard into `.env`. Scalekit auto-suffixes connection names per workspace (e.g. `github-a1b2c3d4`, `confluence-e5f6g7h8`), so the generic provider labels usually will not work — check yours under AgentKit > Connections.
 
 ### 4. Run
 
@@ -181,7 +181,7 @@ PUBLISH_NOTION=false python run_flow.py               # Confluence only
 | `ModuleNotFoundError: scalekit` | Run `pip install -r requirements.txt` |
 | `Missing required config: ...` | Run `cp .env.example .env` and fill in your values |
 | `connector (...) -- EXPIRED` / `PENDING_AUTH` | Open the auth link printed in the Step 0 logs, or authorize in the Scalekit dashboard |
-| `Missing required config: GITHUB_CONNECTOR` | Connector names have no default. Copy the exact connection name from Agent Auth > Connections — Scalekit auto-suffixes it per workspace (e.g. `github-a1b2c3d4`), so the generic `GITHUB` label will not work |
+| `Missing required config: GITHUB_CONNECTOR` | Connector names have no default. Copy the exact connection name from AgentKit > Connections — Scalekit auto-suffixes it per workspace (e.g. `github-a1b2c3d4`), so the generic `GITHUB` label will not work |
 | `multiple connected accounts found for identifier` | Set the exact `*_CONNECTOR` env var for that provider; the same identifier is connected to more than one connection of that type in your workspace |
 | `... has no tags, so there is no release baseline` | The repo has never been tagged. Tag a release, or set `PREVIOUS_TAG` and `CURRENT_TAG` explicitly |
 | `... has only one tag` / `'X' is the oldest tag` | There is no earlier tag to diff against. Set `PREVIOUS_TAG` explicitly |

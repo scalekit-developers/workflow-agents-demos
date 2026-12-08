@@ -106,7 +106,7 @@ log = logging.getLogger("freshdesk-agent")
 # Settings + validation
 # ---------------------------------------------------------------------------
 
-SCALEKIT_ENV_URL       = os.getenv("SCALEKIT_ENV_URL", "")
+SCALEKIT_ENVIRONMENT_URL       = os.getenv("SCALEKIT_ENVIRONMENT_URL", "")
 SCALEKIT_CLIENT_ID     = os.getenv("SCALEKIT_CLIENT_ID", "")
 SCALEKIT_CLIENT_SECRET = os.getenv("SCALEKIT_CLIENT_SECRET", "")
 FRESHDESK_IDENTIFIER   = os.getenv("FRESHDESK_IDENTIFIER", "")
@@ -124,8 +124,8 @@ APP_NAME = "freshdesk_csat_agent"
 
 def validate_config() -> None:
     missing = []
-    if not SCALEKIT_ENV_URL or "scalekit" not in SCALEKIT_ENV_URL or "yourenv" in SCALEKIT_ENV_URL:
-        missing.append("SCALEKIT_ENV_URL")
+    if not SCALEKIT_ENVIRONMENT_URL or "scalekit" not in SCALEKIT_ENVIRONMENT_URL or "yourenv" in SCALEKIT_ENVIRONMENT_URL:
+        missing.append("SCALEKIT_ENVIRONMENT_URL")
     if not SCALEKIT_CLIENT_ID or SCALEKIT_CLIENT_ID == "your_scalekit_client_id":
         missing.append("SCALEKIT_CLIENT_ID")
     if not SCALEKIT_CLIENT_SECRET or SCALEKIT_CLIENT_SECRET == "your_scalekit_client_secret":
@@ -153,7 +153,7 @@ def _get_sk():
     if _sk is None:
         from scalekit import ScalekitClient
         _sk = ScalekitClient(
-            env_url=SCALEKIT_ENV_URL,
+            env_url=SCALEKIT_ENVIRONMENT_URL,
             client_id=SCALEKIT_CLIENT_ID,
             client_secret=SCALEKIT_CLIENT_SECRET,
         )
@@ -561,7 +561,7 @@ def _banner() -> None:
     print(f"{GREY}  Watches resolved tickets and acts on CSAT survey results{RESET}")
     print(line)
     print(f"  {GREY}Freshdesk identifier :{RESET} {WHITE}{'*' * 4 + FRESHDESK_IDENTIFIER[-4:] if len(FRESHDESK_IDENTIFIER) > 4 else '****'}{RESET}")
-    print(f"  {GREY}Scalekit env         :{RESET} {WHITE}{SCALEKIT_ENV_URL.split('//')[1] if '//' in SCALEKIT_ENV_URL else SCALEKIT_ENV_URL}{RESET}")
+    print(f"  {GREY}Scalekit env         :{RESET} {WHITE}{SCALEKIT_ENVIRONMENT_URL.split('//')[1] if '//' in SCALEKIT_ENVIRONMENT_URL else SCALEKIT_ENVIRONMENT_URL}{RESET}")
     print(f"  {GREY}Gemini model         :{RESET} {WHITE}{GEMINI_MODEL}{RESET}")
     print(f"  {GREY}Poll interval        :{RESET} {WHITE}{POLL_INTERVAL}s{RESET}")
     print(f"  {GREY}State file           :{RESET} {WHITE}{STATE_FILE}{RESET}")

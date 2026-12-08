@@ -145,7 +145,7 @@ def verify_deel_writable(deel: DeelConnector) -> None:
     except ConnectorUnavailableError as e:
         raise ProvisioningError(
             f"Deel (DeelMCP) is not configured in this Scalekit workspace: {e}\n"
-            f"Connect a Deel account under Agent Auth > Connections in your "
+            f"Connect a Deel account under AgentKit > Connections in your "
             f"Scalekit dashboard, then set DEEL_CONNECTOR to the exact "
             f"connection name shown there."
         ) from e

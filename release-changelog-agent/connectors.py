@@ -122,7 +122,7 @@ class Connector:
             if "NOT_FOUND" in detail:
                 logger.error(
                     f"Connection '{self.connector_name}' does not exist in this Scalekit "
-                    f"workspace. Create it under Agent Auth > Connections, or point the "
+                    f"workspace. Create it under AgentKit > Connections, or point the "
                     f"matching *_CONNECTOR env var at the name your workspace actually uses."
                 )
             else:

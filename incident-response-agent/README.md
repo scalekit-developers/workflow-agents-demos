@@ -4,7 +4,7 @@
 
 An agent that runs on behalf of an on-call engineer: given a detected alert, triggers a PagerDuty page to on-call, opens a Jira incident ticket with severity and context, posts to the on-call Slack channel with the Jira link, and creates a Confluence postmortem doc from a template.
 
-All four services are connected through [Scalekit Agent Auth](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
+All four services are connected through [Scalekit](https://scalekit.com) using a single `actions.execute_tool()` interface. No token management, no OAuth refresh logic, no credential storage in your code.
 
 ## Status
 
@@ -37,7 +37,7 @@ graph TB
         SLACK["Slack API<br/>(SlackMCP -- on-call notify)<br/>REQUIRES SEPARATE AUTHORIZATION"]
     end
 
-    subgraph Scalekit["Scalekit Agent Auth"]
+    subgraph Scalekit["Scalekit"]
         OAUTH["OAuth Token Vault"]
         TOOLS["Tool Executor<br/>actions.execute_tool()"]
     end
@@ -76,7 +76,7 @@ graph TB
 - Python 3.11+
 - A [Scalekit](https://scalekit.com) account (free tier works)
 - **A PagerDuty account with a PagerDuty connection set up in your Scalekit dashboard.** To connect:
-  1. In the Scalekit dashboard, add a PagerDuty connection under Agent Auth > Connections.
+  1. In the Scalekit dashboard, add a PagerDuty connection under AgentKit > Connections.
   2. Complete PagerDuty's OAuth flow.
   3. Copy the exact connection name Scalekit shows you into `PAGERDUTY_CONNECTOR` in `.env`.
   4. Note the exact service name (or ID) you want incidents created against -- set `PAGERDUTY_SERVICE_NAME` or `PAGERDUTY_SERVICE_ID`.
@@ -124,7 +124,7 @@ Fill in your credentials. See `.env.example` for all available options.
 
 ### 3. Set up Scalekit connectors
 
-In the [Scalekit dashboard](https://scalekit.com), add four connections under Agent Auth > Connections: **PagerDuty**, **Jira** (the plain REST connector, not JiraServiceManagement or AtlassianMCP), **Confluence** (the plain REST connector, not AtlassianMCP), and an MCP-variant **Slack** connection.
+In the [Scalekit dashboard](https://scalekit.com), add four connections under AgentKit > Connections: **PagerDuty**, **Jira** (the plain REST connector, not JiraServiceManagement or AtlassianMCP), **Confluence** (the plain REST connector, not AtlassianMCP), and an MCP-variant **Slack** connection.
 
 **Copy the exact connection names** shown in your dashboard into `.env`. Scalekit auto-suffixes these per workspace (e.g. `slackmcp-xY12ab`), so the generic provider labels won't work for the Step 0 auth check or for disambiguating `execute_tool()` calls when one identifier has multiple connections of the same provider type.
 
@@ -178,7 +178,7 @@ Environment variables (set in `.env`):
 
 | Variable | Default | Notes |
 |----------|---------|-------|
-| `SCALEKIT_ENV_URL` | - | Required: your Scalekit workspace URL |
+| `SCALEKIT_ENVIRONMENT_URL` | - | Required: your Scalekit workspace URL |
 | `SCALEKIT_CLIENT_ID` | - | Required: Scalekit client ID |
 | `SCALEKIT_CLIENT_SECRET` | - | Required: Scalekit client secret |
 | `PAGERDUTY_USER` | - | Required: identity used to authorize PagerDuty |

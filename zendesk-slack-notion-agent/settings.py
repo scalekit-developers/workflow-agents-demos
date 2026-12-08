@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Scalekit credentials
-SCALEKIT_ENV_URL = os.getenv("SCALEKIT_ENV_URL")
+SCALEKIT_ENVIRONMENT_URL = os.getenv("SCALEKIT_ENVIRONMENT_URL")
 SCALEKIT_CLIENT_ID = os.getenv("SCALEKIT_CLIENT_ID")
 SCALEKIT_CLIENT_SECRET = os.getenv("SCALEKIT_CLIENT_SECRET")
 
@@ -35,7 +35,7 @@ LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 def validate() -> None:
     """Raise ValueError listing all missing required env vars before any API call is made."""
     required = [
-        ("SCALEKIT_ENV_URL", SCALEKIT_ENV_URL),
+        ("SCALEKIT_ENVIRONMENT_URL", SCALEKIT_ENVIRONMENT_URL),
         ("SCALEKIT_CLIENT_ID", SCALEKIT_CLIENT_ID),
         ("SCALEKIT_CLIENT_SECRET", SCALEKIT_CLIENT_SECRET),
         ("ZENDESK_IDENTIFIER", ZENDESK_IDENTIFIER),
