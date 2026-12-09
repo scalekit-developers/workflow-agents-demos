@@ -205,7 +205,7 @@ def ensure_authorized(connector: str) -> None:
 
     except ScalekitNotFoundException:
         log.error(
-            "%s  %s — connector '%s' not found in Scalekit.\n"
+            "%s  %s — connection '%s' not found in Scalekit.\n"
             "       Go to app.scalekit.com → AgentKit → Connections and add it,\n"
             "       then set %s_CONNECTION_NAME in .env to the exact connector name.",
             ICONS["error"], connector, connection_name, connector.upper()
