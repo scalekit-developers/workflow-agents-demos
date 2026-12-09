@@ -610,6 +610,7 @@ def send_slack_brief(event: dict, brief: str, deal: dict, granola_notes: list[di
         tool_name="slack_send_message",
         identifier=CONNECTOR_USERS[SLACK_CONNECTOR],
         tool_input={"channel": SLACK_DM_USER, "text": message},
+        connection_name=SLACK_CONNECTOR,
     )
     ts = (result.data or {}).get("timestamp", "")
     log.info("%s  Brief sent for '%s' (ts=%s)", ICONS["slack"], event["title"], ts or "?")

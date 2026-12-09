@@ -13,7 +13,7 @@ class AttioConnector:
         result = self.actions.execute_tool(
             tool_name="attio_search_records",
             identifier=self.user_id,
-            tool_input={"object_type": "deals", "query": company_name, "limit": limit},
+            tool_input={"object": "deals", "query": company_name, "limit": limit},
             connection_name="attio",
         )
         return result.data.get("results", []) if result.data else []
@@ -23,7 +23,7 @@ class AttioConnector:
         result = self.actions.execute_tool(
             tool_name="attio_get_record",
             identifier=self.user_id,
-            tool_input={"object_type": "deals", "record_id": deal_id},
+            tool_input={"object": "deals", "record_id": deal_id},
             connection_name="attio",
         )
         return result.data or {}
@@ -33,7 +33,7 @@ class AttioConnector:
         result = self.actions.execute_tool(
             tool_name="attio_search_records",
             identifier=self.user_id,
-            tool_input={"object_type": "companies", "query": company_name, "limit": limit},
+            tool_input={"object": "companies", "query": company_name, "limit": limit},
             connection_name="attio",
         )
         return result.data.get("results", []) if result.data else []
