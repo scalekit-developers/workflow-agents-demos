@@ -6,17 +6,15 @@ After a sales call, this Python agent reads your recent Granola meeting notes, c
 
 ## Run it with your agent
 
-```bash
-git clone https://github.com/scalekit-developers/workflow-agents-demos.git
-cd workflow-agents-demos/granola-hubspot-gmail-agent
-```
-
-Start your coding agent (Claude Code, Codex, Cursor…) in that folder and paste:
+Paste this into your coding agent (Claude Code, Codex, Cursor…). It clones the repo if you haven't:
 
 ```text
-Run this example. Install Scalekit's setup skill with
+Run the Scalekit example at https://github.com/scalekit-developers/workflow-agents-demos/tree/main/granola-hubspot-gmail-agent.
+If the current folder isn't this example in a clone of that repo, run
+`git clone https://github.com/scalekit-developers/workflow-agents-demos.git` and `cd workflow-agents-demos/granola-hubspot-gmail-agent`.
+Then install Scalekit's setup skill there with
 `npx skills add scalekit-inc/authstack --skill setup-agentkit`,
-then follow "How to run this example" in this folder's AGENTS.md.
+and follow "How to run this example" in that folder's AGENTS.md.
 ```
 
 Your agent asks you to paste your Scalekit API credentials into `.env` yourself, so they never pass through the chat.
@@ -34,6 +32,13 @@ Your agent reads [`AGENTS.md`](AGENTS.md) for the connections, env vars, expecte
 - Slack workspace with a test channel
 
 ## Run it yourself
+
+Clone the repo:
+
+```bash
+git clone https://github.com/scalekit-developers/workflow-agents-demos.git
+cd workflow-agents-demos/granola-hubspot-gmail-agent
+```
 
 1. In the Scalekit dashboard, open **AgentKit → Connections** and create `granolamcp`, `hubspot`, `gmail` and `slack`. The names must match exactly; only Slack's can be changed, with `SLACK_CONNECTOR`.
 2. `cp .env.example .env` and fill it in, including the three Scalekit API credentials. Each variable has a one-line comment.
