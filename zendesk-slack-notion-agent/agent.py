@@ -105,7 +105,7 @@ def _banner() -> None:
         line = f"{CYAN}{BOLD}{'─' * 58}{RESET}"
         print(line)
         print(f"{CYAN}{BOLD}  Support Ticket Automation Agent{RESET}")
-        print(f"{GREY}  Zendesk → Gemini → Slack → Notion via Scalekit Actions{RESET}")
+        print(f"{GREY}  Zendesk → Gemini → Slack → Notion via Scalekit{RESET}")
         print(line)
         print(f"  {GREY}Environment :{RESET} {WHITE}{settings.SCALEKIT_ENVIRONMENT_URL}{RESET}")
         print(f"  {GREY}Model       :{RESET} {WHITE}{settings.GOOGLE_ADK_MODEL}{RESET}")
@@ -185,7 +185,7 @@ def _generate_reply(ticket: dict) -> str:
 # ---------------------------------------------------------------------------
 
 def fetch_new_tickets() -> dict:
-    """Fetch new Zendesk tickets via Scalekit Actions and return a trimmed list."""
+    """Fetch new Zendesk tickets via Scalekit and return a trimmed list."""
     logger.info("%s  Fetching Zendesk tickets...", STEP_ICONS["fetch"])
     try:
         resp = sk.actions.execute_tool(

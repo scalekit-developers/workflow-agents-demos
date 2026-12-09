@@ -30,16 +30,16 @@ flowchart TD
     C -- Yes --> E{Already in\npr_linear_links.json?}
 
     E -- Yes --> D
-    E -- No --> F[linear_issue_create\nvia Scalekit Actions]
+    E -- No --> F[linear_issue_create\nvia Scalekit]
 
     F --> G[Save PR + label\nto pr_linear_links.json\nidempotency store]
-    G --> H[slack_send_message\nLinked issue notify\nvia Scalekit Actions]
+    G --> H[slack_send_message\nLinked issue notify\nvia Scalekit]
 
     A --> I{Once per\ncalendar day?}
     I -- Yes --> J[format_digest\nstale detection + Linear IDs]
-    J --> K[slack_send_message\nDaily digest\nvia Scalekit Actions]
+    J --> K[slack_send_message\nDaily digest\nvia Scalekit]
 
-    B & F & H & K --> SC[(Scalekit\nActions API)]
+    B & F & H & K --> SC[(Scalekit\nAPI)]
     SC --> GH([GitHub])
     SC --> LN([Linear])
     SC --> SL([Slack])
@@ -50,7 +50,7 @@ flowchart TD
     style SL fill:#4a154b,color:#fff
 ```
 
-**Tools used via Scalekit Actions:**
+**Tools used via Scalekit:**
 - `github_pull_requests_list` — list open PRs
 - `linear_issue_create` — create a Linear issue
 - `slack_send_message` — send a Slack message
@@ -134,7 +134,7 @@ If Slack sends fail, look for `AUTH EXPIRED` in the logs — the agent prints a 
 
 | Scalekit Feature | Where in code |
 |---|---|
-| Agent Actions tool-calling | `sk_connectors.py` — `execute_tool()` calls `client.actions.execute_tool()` |
+| Scalekit tool calls | `sk_connectors.py` — `execute_tool()` calls `client.actions.execute_tool()` |
 | Delegated OAuth (no hardcoded tokens) | `sk_connectors.py` — credentials loaded from env vars only, never in agent code |
 | Connected accounts by identifier | `settings.py` — `GITHUB_IDENTIFIER`, `LINEAR_IDENTIFIER`, `SLACK_IDENTIFIER` |
 | Connection name pinning | `settings.py` — `*_CONNECTION_NAME` vars passed to every `execute_tool` call |

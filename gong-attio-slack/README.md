@@ -443,7 +443,7 @@ Colors auto-disable if output is not a TTY (CI, file redirect).
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| scalekit-sdk-python | >=2.26.0,<3 | OAuth and Scalekit Actions API |
+| scalekit-sdk-python | >=2.26.0,<3 | OAuth and Scalekit tool calls |
 | python-dotenv | 1.1.0+ | Load .env file |
 | requests | 2.34.0+ | HTTP calls for OpenRouter |
 

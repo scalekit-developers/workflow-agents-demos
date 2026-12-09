@@ -45,7 +45,7 @@ flowchart TD
     E --> F[Step 4\nLLM digest synthesis\nno static fallback]
     F --> G[Step 5\nslack_send_message]
 
-    B & C & D & E & G --> SK[(Scalekit\nActions API)]
+    B & C & D & E & G --> SK[(Scalekit\nAPI)]
     SK --> GH([GitHub])
     SK --> GL([GitLab])
     SK --> JR([Jira])

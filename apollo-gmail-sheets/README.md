@@ -35,7 +35,7 @@ flowchart TD
     E --> F[Gmail REST API\ncreate draft]
     F --> G[Step 3\ngooglesheets_append_values\nor CSV fallback]
 
-    B & C & F & G --> SK[(Scalekit\nActions API)]
+    B & C & F & G --> SK[(Scalekit\nAPI)]
     SK --> AP([Apollo])
     SK --> GM([Gmail])
     SK --> SH([Google Sheets])

@@ -210,7 +210,7 @@ def format_digest(prs: List[Dict[str, Any]], pr_linear_links: dict) -> str:
 
 
 def post_slack_digest(identifier: str, text: str) -> None:
-    """Send the formatted digest string to the configured Slack channel via Scalekit Actions."""
+    """Send the formatted digest string to the configured Slack channel via Scalekit."""
     try:
         conn = get_connector()
     except Exception:

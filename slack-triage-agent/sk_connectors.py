@@ -125,7 +125,7 @@ class ScalekitConnector:
             Connected account info if found and valid, None otherwise
         """
         try:
-            # Query Scalekit for connected accounts via Actions API
+            # Query Scalekit for connected accounts
             # This returns all services the user has authorized
             response = self.client.actions.list_connected_accounts(identifier=user_identifier)
 
