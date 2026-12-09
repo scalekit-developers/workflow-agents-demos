@@ -146,7 +146,7 @@ python scheduler.py --once
 ```
 
 **Each run executes:**
-1. Fetch calls from Gong (gong_list_calls Scalekit tool)
+1. Fetch calls from Gong (gong_calls_list and gong_calls_transcript_get Scalekit tools)
 2. Analyze with LLM or rule-based fallback
 3. Lookup deals in Attio (attio_search_records Scalekit tool)
 4. Post risk report to Slack DM (slack_send_message Scalekit tool)
@@ -344,7 +344,7 @@ If all ACTIVE, proceed to Step 1.
 
 ### Step 1: Fetch Calls
 
-Call gong_list_calls Scalekit tool to get recent calls.
+Call the gong_calls_list Scalekit tool to get the last day's calls, then gong_calls_transcript_get for their transcripts.
 For each call, extract: title, company, transcript.
 Skip calls with no transcript.
 
