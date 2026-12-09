@@ -28,8 +28,8 @@ graph TB
     end
 
     subgraph Scalekit["Scalekit"]
-        SK_OAUTH["OAuth Token Vault"]
-        SK_TOOLS["Tool Executor"]
+        SCALEKIT_OAUTH["OAuth Token Vault"]
+        SCALEKIT_TOOLS["Tool Executor"]
     end
 
     subgraph Core["Agent Core"]
@@ -60,25 +60,25 @@ graph TB
     ANALYSIS --> MAIN
 
     MAIN --> STEP0
-    STEP0 --> SK_TOOLS
-    SK_TOOLS --> SK_OAUTH
+    STEP0 --> SCALEKIT_TOOLS
+    SCALEKIT_TOOLS --> SCALEKIT_OAUTH
 
     STEP0 --> STEP1
     STEP1 --> GONG_CONN
-    GONG_CONN --> SK_TOOLS
-    SK_TOOLS --> GONG
+    GONG_CONN --> SCALEKIT_TOOLS
+    SCALEKIT_TOOLS --> GONG
 
     STEP1 --> STEP2
     STEP2 --> ANALYSIS
     ANALYSIS --> LLM
     STEP2 --> ATTIO_CONN
-    ATTIO_CONN --> SK_TOOLS
-    SK_TOOLS --> ATTIO
+    ATTIO_CONN --> SCALEKIT_TOOLS
+    SCALEKIT_TOOLS --> ATTIO
 
     STEP2 --> STEP3
     STEP3 --> SLACK_CONN
-    SLACK_CONN --> SK_TOOLS
-    SK_TOOLS --> SLACK
+    SLACK_CONN --> SCALEKIT_TOOLS
+    SCALEKIT_TOOLS --> SLACK
 
     STEP3 --> OUTPUT
     OUTPUT --> |Exit Code|MAIN
@@ -443,7 +443,7 @@ Colors auto-disable if output is not a TTY (CI, file redirect).
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| scalekit-sdk-python | >=2.26.0,<3 | OAuth and Scalekit Actions API |
+| scalekit-sdk-python | >=2.26.0,<3 | OAuth and Scalekit tool calls |
 | python-dotenv | 1.1.0+ | Load .env file |
 | requests | 2.34.0+ | HTTP calls for OpenRouter |
 

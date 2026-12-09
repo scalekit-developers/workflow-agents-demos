@@ -16,7 +16,7 @@ This agent polls Zendesk for new support tickets, generates AI-suggested replies
 
 | Step | Action |
 |------|--------|
-| Fetch | Poll Zendesk for new tickets via Scalekit Actions (`zendesk_tickets_list`) |
+| Fetch | Poll Zendesk for new tickets via Scalekit (`zendesk_tickets_list`) |
 | Classify + Reply | Gemini generates a suggested reply for each ticket (direct `genai.Client` call) |
 | Notify | Post a batched digest of new tickets and AI replies to Slack (`slack_send_message`) |
 | Knowledge base | Save tickets to a Notion database for future deflection (`notion_database_insert_row`) |
@@ -41,7 +41,7 @@ flowchart TD
 
     I[save_to_notion_kb\nnotion_database_insert_row] --> D
 
-    B & H & I --> SC[(Scalekit\nActions API)]
+    B & H & I --> SC[(Scalekit\nAPI)]
     SC --> ZD([Zendesk])
     SC --> SL([Slack])
     SC --> NT([Notion])
@@ -55,7 +55,7 @@ flowchart TD
     style GM fill:#4285f4,color:#fff
 ```
 
-**Tools used via Scalekit Actions:**
+**Tools used via Scalekit:**
 - `zendesk_tickets_list` — list new tickets
 - `slack_send_message` — post ticket digest
 - `notion_database_insert_row` — write to knowledge base
@@ -113,7 +113,7 @@ You should see log output like:
 ```
 ──────────────────────────────────────────────────────────
   Support Ticket Automation Agent
-  Zendesk → Gemini → Slack → Notion via Scalekit Actions
+  Zendesk → Gemini → Slack → Notion via Scalekit
 ──────────────────────────────────────────────────────────
   Environment : https://your-env.scalekit.dev
   Model       : gemini-2.5-flash
@@ -153,7 +153,7 @@ Check these after the first poll cycle completes:
 
 | Scalekit Feature | Where in code |
 |---|---|
-| Agent Actions tool-calling | `agent.py` — `fetch_new_tickets`, `post_slack_digest`, `save_to_notion_kb` call `sk.actions.execute_tool()` |
+| Scalekit tool calls | `agent.py` — `fetch_new_tickets`, `post_slack_digest`, `save_to_notion_kb` call `sk.actions.execute_tool()` |
 | Delegated OAuth (no hardcoded tokens) | `agent.py` — `ScalekitClient` initialized from env vars; Zendesk/Slack/Notion tokens never in code |
 | Connected accounts by identifier | `settings.py` — `ZENDESK_IDENTIFIER`, `SLACK_IDENTIFIER`, `NOTION_IDENTIFIER` |
 | Connection name pinning | `settings.py` — `*_CONNECTION_NAME` vars passed to every `execute_tool` call |

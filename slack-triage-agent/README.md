@@ -57,7 +57,7 @@ graph TD
     style K fill:#34495e
 ```
 
-**Tools used via Scalekit Actions:**
+**Tools used via Scalekit:**
 - `slack_fetch_conversation_history` — list new messages
 - `github_issue_create` — create GitHub issues
 - `zendesk_create_ticket` — create Zendesk tickets (when configured)
@@ -279,7 +279,7 @@ Response time: ~1 second
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| scalekit-sdk-python | >=2.26.0,<3 | OAuth & Actions API |
+| scalekit-sdk-python | >=2.26.0,<3 | OAuth and Scalekit tool calls |
 | langgraph | 0.1+ | Message routing graph |
 | flask | 3.0+ | Health endpoint |
 | langchain | 0.2+ | LLM integration |
