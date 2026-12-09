@@ -1,11 +1,17 @@
 """Scalekit OAuth handling for connectors."""
+from scalekit.common.exceptions import ScalekitNotFoundException
 
 
 def ensure_authorized(connect, connector_name: str, user_id: str) -> bool:
     """Check connector status. Return True if ACTIVE, False otherwise (no interactive prompt)."""
-    resp = connect.get_or_create_connected_account(
-        connection_name=connector_name, identifier=user_id
-    )
+    try:
+        resp = connect.get_or_create_connected_account(
+            connection_name=connector_name, identifier=user_id
+        )
+    except ScalekitNotFoundException:
+        print(f"\nConnection '{connector_name}' not found. In the Scalekit dashboard, go to "
+              f"AgentKit → Connections and add it with exactly that Connection Name.\n")
+        return False
     if resp.connected_account.status != "ACTIVE":
         link = connect.get_authorization_link(
             connection_name=connector_name, identifier=user_id
