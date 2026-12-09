@@ -39,6 +39,8 @@ import logging
 import re
 from typing import Any, Dict, List, Optional
 
+from scalekit.common.exceptions import ScalekitNotFoundException
+
 logger = logging.getLogger(__name__)
 
 
@@ -87,6 +89,12 @@ class Connector:
                 identifier=self.identifier,
             )
             status = resp.connected_account.status
+        except ScalekitNotFoundException:
+            logger.error(
+                f"Connection '{self.connector_name}' not found. In the Scalekit dashboard, go to "
+                "AgentKit → Connections and add it with exactly that Connection Name."
+            )
+            return False
         except Exception as e:
             logger.error(f"Failed to check {self.connector_name} auth: {e}")
             return False

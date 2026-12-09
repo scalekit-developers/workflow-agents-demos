@@ -118,6 +118,7 @@ CLAUDE_MODEL      = os.getenv("CLAUDE_MODEL", "claude-haiku-4-5-20251001")
 # ---------------------------------------------------------------------------
 
 from scalekit import ScalekitClient
+from scalekit.common.exceptions import ScalekitNotFoundException
 
 _sk_client: Optional[ScalekitClient] = None
 
@@ -204,6 +205,11 @@ def ensure_authorized(connector: str) -> None:
                 _unavailable.add(connector)
         else:
             log.info("%s  %s connected for %s", ICONS["done"], connector, identifier)
+
+    except ScalekitNotFoundException:
+        log.error("%s  Connection '%s' not found. In the Scalekit dashboard, go to AgentKit → Connections "
+                  "and add it with exactly that Connection Name — skipping", ICONS["error"], connector)
+        _unavailable.add(connector)
 
     except Exception as exc:
         log.error("%s  %s auth failed (%s: %s) — skipping",
