@@ -19,15 +19,20 @@ def _check(actions: Any, connection_name: str, app_name: str, identifier: str) -
             f"AgentKit → Connections → Add connection, choose {app_name}, "
             f"and set Connection Name to exactly '{connection_name}'."
         )
+    except Exception as e:
+        return f"{connection_name}: could not check the connected account: {e}"
 
     status = resp.connected_account.status
     if status == "ACTIVE":
         logger.info(f"{connection_name}: ACTIVE")
         return None
 
-    link = actions.get_authorization_link(
-        connection_name=connection_name, identifier=identifier
-    ).link
+    try:
+        link = actions.get_authorization_link(
+            connection_name=connection_name, identifier=identifier
+        ).link
+    except Exception as e:
+        return f"{connection_name}: account '{identifier}' is {status}, and no link: {e}"
     return (
         f"{connection_name}: account '{identifier}' is {status}. "
         f"Sign in to {app_name} here (link expires in 5 minutes): {link}"

@@ -339,8 +339,9 @@ Subsequent runs use cached tokens (Scalekit manages tokens centrally).
 ### Step 0: Authorization
 
 Check all three Scalekit connectors (gong, attio, slack) are ACTIVE.
-If any are not yet authorized, print magic link, wait for user, loop back.
-If all ACTIVE, proceed to Step 1.
+For each one that isn't, print its authorization link (or a dashboard step for a
+missing connection), then stop with exit code 1. `scheduler.py` runs this check
+before it starts its loop. If all ACTIVE, proceed to Step 1.
 
 ### Step 1: Fetch Calls
 

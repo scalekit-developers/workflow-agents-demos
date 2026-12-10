@@ -12,10 +12,17 @@ def ensure_authorized(connect, connector_name: str, user_id: str) -> bool:
         print(f"\nConnection '{connector_name}' not found. In the Scalekit dashboard, go to "
               f"AgentKit → Connections and add it with exactly that Connection Name.\n")
         return False
+    except Exception as e:
+        print(f"\nCould not check {connector_name}: {e}\n")
+        return False
     if resp.connected_account.status != "ACTIVE":
-        link = connect.get_authorization_link(
-            connection_name=connector_name, identifier=user_id
-        ).link
+        try:
+            link = connect.get_authorization_link(
+                connection_name=connector_name, identifier=user_id
+            ).link
+        except Exception as e:
+            print(f"\nNot authorized for {connector_name}, and no link: {e}\n")
+            return False
         print(f"\nNot authorized for {connector_name}. Open:\n{link}\n")
         return False
     return True
