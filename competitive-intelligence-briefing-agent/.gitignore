@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 state/
 .DS_Store
+
+# Setup files from the README agent prompt
+.agents/
+skills-lock.json

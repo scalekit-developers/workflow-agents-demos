@@ -25,3 +25,7 @@ build/
 
 # State or cache
 state/
+
+# Setup files from the README agent prompt
+.agents/
+skills-lock.json

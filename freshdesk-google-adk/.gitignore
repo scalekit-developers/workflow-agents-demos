@@ -6,3 +6,7 @@ __pycache__/
 processed_tickets.json
 # VSCode
 .vscode/
+
+# Setup files from the README agent prompt
+.agents/
+skills-lock.json
