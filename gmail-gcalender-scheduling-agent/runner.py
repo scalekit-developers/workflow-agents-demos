@@ -11,6 +11,8 @@ from datetime import datetime, timedelta
 import pytz
 
 from sk_connectors import ensure_connected
+from gmail_api import GMAIL_CONNECTION
+from calendar_api import CALENDAR_CONNECTION
 from gmail_api import fetch_emails, get_message, create_draft, mark_read
 from calendar_api import get_primary_calendar_id, create_event, get_busy_slots
 from parsers import parse_entities
@@ -284,8 +286,9 @@ def main() -> None:
         sys.exit(1)
 
     log.info("Checking Scalekit connections...")
-    ensure_connected("gmail", IDENTIFIER)
-    ensure_connected("googlecalendar", IDENTIFIER)
+    if not ensure_connected([GMAIL_CONNECTION, CALENDAR_CONNECTION], IDENTIFIER):
+        log.error("%s  Add or authorize the connections above, then run again", ICONS["error"])
+        sys.exit(1)
     log.info("%s  Both connections active", ICONS["done"])
 
     processed: set = set()

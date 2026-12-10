@@ -5,12 +5,15 @@ from typing import Dict, List
 
 from sk_connectors import execute_tool
 
+GMAIL_CONNECTION = "gmail"  # Connection Name in Scalekit → AgentKit → Connections
+
 
 def fetch_emails(identifier: str, query: str, max_results: int = 20) -> List[Dict]:
     data = execute_tool(
         "gmail_fetch_mails",
         {"query": query, "max_results": max_results},
         identifier,
+        GMAIL_CONNECTION,
     )
     if isinstance(data, dict):
         return data.get("messages") or []
@@ -22,6 +25,7 @@ def get_message(identifier: str, message_id: str) -> Dict:
         "gmail_get_message_by_id",
         {"message_id": message_id, "format": "full"},
         identifier,
+        GMAIL_CONNECTION,
     )
     if isinstance(data, dict):
         return data.get("message") or data
@@ -29,37 +33,13 @@ def get_message(identifier: str, message_id: str) -> Dict:
 
 
 def create_draft(identifier: str, to: str, subject: str, body: str) -> Dict:
-    attempts = [
-        {
-            "to": to,
-            "subject": subject,
-            "body": body,
-        },
-        {
-            "to": to,
-            "subject": subject,
-            "body": body,
-            "content_type": "text/plain",
-        },
-        {
-            "to": [to],
-            "subject": subject,
-            "body": body,
-            "content_type": "text/plain",
-        },
-    ]
-    last_exc: Exception | None = None
-    for params in attempts:
-        try:
-            data = execute_tool("gmail_create_draft", params, identifier)
-            return data if isinstance(data, dict) else {}
-        except (ValueError, KeyError, TypeError) as exc:
-            last_exc = exc
-        except Exception as exc:
-            raise exc
-    if last_exc is not None:
-        raise last_exc
-    return {}
+    data = execute_tool(
+        "gmail_create_draft",
+        {"to": to, "subject": subject, "body": body, "content_type": "text/plain"},
+        identifier,
+        GMAIL_CONNECTION,
+    )
+    return data if isinstance(data, dict) else {}
 
 
 def mark_read(identifier: str, message_id: str) -> None:
@@ -70,4 +50,5 @@ def mark_read(identifier: str, message_id: str) -> None:
             "remove_label_ids": ["UNREAD"],
         },
         identifier,
+        GMAIL_CONNECTION,
     )

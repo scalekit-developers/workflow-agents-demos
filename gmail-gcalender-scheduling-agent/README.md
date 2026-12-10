@@ -66,8 +66,8 @@ pip install -r requirements.txt
 
 Go to your [Scalekit dashboard](https://app.scalekit.com) → **AgentKit → Connections → + Create Connection**.
 
-- Create a connection named **`gmail`** (Gmail is pre-configured, no OAuth app needed)
-- Create a connection named **`googlecalendar`** for Google Calendar
+- Create a connection named **`gmail`**. Gmail needs your own Google OAuth app (Scalekit's credentials aren't available for Gmail): follow the [Gmail connector setup](https://docs.scalekit.com/agentkit/connectors/gmail/) to enable the Gmail API and add the app's client ID and secret on the connection
+- Create a connection named **`googlecalendar`** for Google Calendar (Scalekit's OAuth app works; no app of your own needed)
 
 ### 3. Configure
 

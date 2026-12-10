@@ -3,7 +3,7 @@
 Python agent: for one incident, pages on-call in PagerDuty, opens a Jira ticket, posts to an on-call Slack channel with the links, and creates a Confluence postmortem page. Scalekit holds every OAuth token. Entry point: `run_flow.py`.
 
 ## How to run this example
-<<FILL: after authstack #76: the template's three-step "How to run this example", word for word>>
+<<FILL: after #76>>
 
 ## Scalekit setup (dashboard → AgentKit → Connections)
 | Connection Name | App | OAuth app and what the account needs |
@@ -40,3 +40,6 @@ python3 run_flow.py --title "Test incident from the example" --severity low
 
 ## Expected output
 <<FILL: after #76: check 3's stop lines, then the success lines>>
+
+## Safe first run
+The run line creates real records: a low-urgency PagerDuty incident, a Jira issue, a Slack post and a Confluence page. Point `PAGERDUTY_SERVICE_NAME` (or `PAGERDUTY_SERVICE_ID`) at a test service, `JIRA_PROJECT_KEY` at a test project, `SLACK_CHANNEL` at a test channel and `CONFLUENCE_SPACE_ID` at a test space.

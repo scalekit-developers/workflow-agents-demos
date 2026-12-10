@@ -6,14 +6,14 @@ All APIs go through Scalekit's actions.execute_tool(). No direct API imports,
 no token management, no credential storage in code.
 
 Tool names and parameter shapes below are verified LIVE against this
-workspace's Scalekit environment (env_20324953475777334):
+workspace's Scalekit environment (env_xxxxxxxxxxxx):
 
   - deelmcp_org_direct_employee_create(data={client:{legal_entity:{id=},
         team:{id=}, department:{id=}}, employee:{email=, work_email=,
         country=, state=, first_name=, last_name=, nationality=},
         employment:{type="FULL_TIME"|"PART_TIME", job_title=, seniority=,
         start_date=}, compensation_details:{salary=, currency=, scale=}})
-        (DEELMCP, connector "deelmcp-zTWsHKTh")
+        (DEELMCP, connector "deelmcp")
       -> "Creates a direct employee record under the organization's own
          legal entity, provisioning both a person and an employment
          contract. For onboarding employees managed through your own
@@ -92,7 +92,7 @@ workspace's Scalekit environment (env_20324953475777334):
   - notionmcp_notion-create-pages(parent={"type": "page_id", "page_id": ...},
         pages=[{"properties": {"title": ...}, "content": "<markdown>"}])
                                                                   (NOTIONMCP,
-        connector "notionmcp-chAb8Lfz")
+        connector "notionmcp")
       -> Verified live: created a real test page under an existing parent
          page in this workspace. "parent" is a TOP-LEVEL kwarg alongside
          "pages", not nested inside each page dict. properties.title is a
@@ -112,7 +112,7 @@ workspace's Scalekit environment (env_20324953475777334):
   - googledwd_create_admin_user(primary_email=, given_name=, family_name=,
         password=(optional), org_unit_path=(optional),
         change_password_at_next_login=(optional))            (GOOGLEDWD,
-        connector "googledwd-f0ebCm3b")
+        connector "googledwd")
       -> REST POST https://admin.googleapis.com/admin/directory/v1/users
          via DWD service account credentials, auth.strategy: BEARER.
          Verified live end-to-end after fixing the connector's Domain-Wide
@@ -124,10 +124,10 @@ workspace's Scalekit environment (env_20324953475777334):
          user (even with the DWD connection itself ACTIVE and correctly
          scoped) gets a real 403 "Not Authorized to access this
          resource/api" from Google's Admin Directory API itself, a
-         separate authorization layer from OAuth/DWD scope grants. In this
-         workspace, contact@infrasity.com is the verified-working Super
-         Admin subject; parv@infrasity.com and shan@infrasity.com are not
-         Super Admins and get this 403.
+         separate authorization layer from OAuth/DWD scope grants. In the
+         test workspace, a Super Admin subject (admin@yourcompany.com)
+         worked, and two non-admin subjects (user1@yourcompany.com,
+         user2@yourcompany.com) got this 403.
       -> DWD auth setup that was required before this worked (verified
          live, GCP service account + Workspace Admin Console): the
          Scalekit connector's own Scopes list (Configuration tab) always
@@ -151,6 +151,8 @@ import logging
 import secrets
 import string
 from typing import Any, Dict, List, Optional
+
+from scalekit.common.exceptions import ScalekitNotFoundException
 
 logger = logging.getLogger(__name__)
 
@@ -213,17 +215,15 @@ class Connector:
         """
         Check if connector is authorized. Returns True if ACTIVE.
 
-        Distinguishes two failure shapes seen live in this workspace:
-          - The connection exists but isn't ACTIVE (EXPIRED, PENDING_AUTH,
-            INACTIVE, ...): logged with the real status and an authorization
-            link when available.
-          - The connection doesn't exist at all (RESOURCE_NOT_FOUND, the
-            live-verified behavior for an unconfigured connector like
-            GOOGLEDWD in this workspace): logged as "not configured" rather
-            than a generic error, since that's a distinct and expected state
-            for an optional connector, not a broken one.
-        Never raises -- a connector being down is reported, not fatal, for
-        the Step 0 auth check as a whole.
+        Every outcome is one log line, so a coding agent can relay it:
+          - The connection doesn't exist in this Scalekit environment
+            (ScalekitNotFoundException): the dashboard step to add it, with
+            exactly this Connection Name.
+          - The connection exists but the account isn't ACTIVE (EXPIRED,
+            PENDING_AUTH, INACTIVE, ...): the status and an authorization
+            link on the same line.
+          - Any other error: its type and first line.
+        Never raises -- main() decides whether to stop.
         """
         try:
             resp = self.actions.get_or_create_connected_account(
@@ -231,26 +231,28 @@ class Connector:
                 identifier=self.identifier,
             )
             status = resp.connected_account.status
+        except ScalekitNotFoundException:
+            logger.error(
+                f"Connection '{self.connector_name}' not found. In the Scalekit dashboard, go to "
+                f"AgentKit → Connections and add it with exactly that Connection Name."
+            )
+            return False
         except Exception as e:
-            if _is_not_found_error(e):
-                logger.warning(
-                    f"{self.connector_name} ({self.identifier}) -- NOT CONFIGURED "
-                    f"(no connection exists in this Scalekit workspace yet)"
-                )
-            else:
-                logger.error(f"Failed to check {self.connector_name} auth: {e}")
+            logger.error(f"Could not check {self.connector_name} ({self.identifier}): {_one_line(e)}")
             return False
 
         if status != "ACTIVE":
-            logger.warning(f"{self.connector_name} ({self.identifier}) -- {status}")
             try:
                 link = self.actions.get_authorization_link(
                     connection_name=self.connector_name,
                     identifier=self.identifier,
                 ).link
-                logger.warning(f"Authorize here: {link}")
-            except Exception:
-                logger.warning("Check the Scalekit dashboard to authorize this connector")
+                logger.warning(f"{self.connector_name} ({self.identifier}) -- {status}. Authorize here: {link}")
+            except Exception as e:
+                logger.warning(
+                    f"{self.connector_name} ({self.identifier}) -- {status}. Could not get an "
+                    f"authorization link ({_one_line(e)}); authorize it in the Scalekit dashboard."
+                )
             return False
 
         logger.info(f"[OK] {self.connector_name} ({self.identifier}) -- ACTIVE")
@@ -279,6 +281,12 @@ class Connector:
             raise ConnectorError(f"{tool_name} failed: {e}") from e
 
 
+def _one_line(e: Exception) -> str:
+    """An exception as one line: its type and the first line of its message."""
+    first = (str(e).strip().splitlines() or [""])[0]
+    return f"{type(e).__name__}: {first}" if first else type(e).__name__
+
+
 def _is_not_found_error(e: Exception) -> bool:
     """True if this exception is Scalekit's RESOURCE_NOT_FOUND (connector never configured)."""
     text = str(e)
@@ -292,7 +300,7 @@ class DeelConnector(Connector):
     new hire.
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "deelmcp-zTWsHKTh"):
+    def __init__(self, actions, identifier: str, connector_name: str = "deelmcp"):
         super().__init__(actions, connector_name, identifier)
 
     def list_legal_entities(self) -> List[Dict]:
@@ -456,7 +464,7 @@ class GoogleWorkspaceConnector(Connector):
     HR admin's email.
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "googledwd-f0ebCm3b"):
+    def __init__(self, actions, identifier: str, connector_name: str = "googledwd"):
         super().__init__(actions, connector_name, identifier)
 
     def provision_user(
@@ -520,7 +528,7 @@ class NotionConnector(Connector):
     onboarding page under a parent/hub page.
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "notionmcp-chAb8Lfz"):
+    def __init__(self, actions, identifier: str, connector_name: str = "notionmcp"):
         super().__init__(actions, connector_name, identifier)
 
     def verify_parent_page(self, parent_page_id: str) -> bool:
@@ -606,7 +614,11 @@ class SlackConnector(Connector):
         if channel_name_or_id[:1] in ("C", "G") and channel_name_or_id.isalnum():
             return channel_name_or_id
 
-        data = self.execute_tool("slackmcp_slack_search_channels", query=stripped) or {}
+        data = self.execute_tool(
+            "slackmcp_slack_search_channels",
+            natural_language_query=f"channel named {stripped}",
+            keywords=[stripped],
+        ) or {}
         # SlackMCP's search tools return a markdown-formatted "results" string,
         # not structured JSON -- verified live. Parse the "Permalink" archive
         # URL's channel ID segment out of the first matching result block.

@@ -29,7 +29,7 @@ Setup:
   cp .env.example .env        # fill in your credentials
   pip install -r requirements.txt
   python run_flow.py --title "API latency spike in prod" --severity high \\
-      --service-name "Production API"
+      --description "p99 latency crossed 2s"
 
 Exit codes:
   0   = success (incident created across all four services, or already

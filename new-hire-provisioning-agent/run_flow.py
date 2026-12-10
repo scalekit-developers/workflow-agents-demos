@@ -422,39 +422,29 @@ def main() -> int:
     state = StateManager()
 
     logger.info("Step 0: Checking connector auth")
-    deel_conn = Connector(actions, cfg.deel_connector, cfg.deel_user)
-    deel_active = deel_conn.check_auth()
-    other_active = True
+    # Deel, Notion and Slack are required in both modes; Google Workspace is
+    # optional (checked only when GOOGLE_WORKSPACE_USER is set). Every
+    # connector is checked first, so each one's link or message prints, and
+    # the run stops before any tool call if a required one isn't ACTIVE.
+    not_active = []
     for connector_name, identifier in cfg.get_connector_users():
-        if connector_name == cfg.deel_connector and identifier == cfg.deel_user:
-            continue
-        conn = Connector(actions, connector_name, identifier)
-        active = conn.check_auth()
-        is_workspace = connector_name == cfg.google_workspace_connector
+        active = Connector(actions, connector_name, identifier).check_auth()
+        is_workspace = connector_name == cfg.google_workspace_connector and identifier == cfg.google_workspace_user
         if not active and not is_workspace:
-            other_active = False
+            not_active.append(connector_name)
 
     if not cfg.google_workspace_user:
         logger.warning(
-            f"{cfg.google_workspace_connector} (no GOOGLE_WORKSPACE_USER configured) -- "
-            f"NOT CONFIGURED. Google Workspace provisioning will be skipped for this hire. "
-            f"See README Prerequisites to set this up."
+            "Google Workspace skipped: GOOGLE_WORKSPACE_USER is empty. "
+            "See README Prerequisites to set it up."
         )
 
-    if not deel_active:
-        # Deel is not optional in either mode: create mode needs it to
-        # create the record, scan mode needs it to detect hires at all.
+    if not_active:
         logger.error(
-            "Deel is not authorized. This agent cannot proceed without it -- "
-            "fix authorization before re-running."
+            f"Stopping: {', '.join(not_active)} not ready. Authorize each link above (or add the "
+            f"missing connection), then run again."
         )
         return 1
-
-    if not other_active:
-        logger.warning(
-            "Notion and/or Slack are not authorized. Proceeding anyway -- the onboarding doc "
-            "and/or welcome message will fail with a warning if their connector stays unauthorized."
-        )
 
     logger.info("Step 0.5: Verifying Deel is reachable and the Notion parent page is accessible")
     deel = DeelConnector(actions, cfg.deel_user, cfg.deel_connector)
