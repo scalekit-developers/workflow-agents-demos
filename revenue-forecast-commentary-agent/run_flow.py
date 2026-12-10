@@ -242,8 +242,10 @@ def main() -> int:
         if not conn.check_auth():
             all_active = False
 
+    # Every connector was checked above, so one run prints every step the developer needs.
     if not all_active:
-        logger.warning("Some connectors are not authorized. Proceeding anyway -- affected steps will be skipped.")
+        logger.error("Authorize the connectors above, then run again")
+        return 1
 
     logger.info("Step 0.5: Verifying Google Sheets destination and HubSpot pipelines")
     sheets = GoogleSheetsConnector(actions, cfg.google_sheets_user, cfg.google_sheets_connector)

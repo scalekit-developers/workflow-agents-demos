@@ -13,11 +13,11 @@ ZENDESK_IDENTIFIER = os.getenv("ZENDESK_IDENTIFIER")
 SLACK_IDENTIFIER = os.getenv("SLACK_IDENTIFIER")
 NOTION_IDENTIFIER = os.getenv("NOTION_IDENTIFIER")
 
-# Connection name pinning (recommended — prevents ambiguity when one identifier
-# has multiple connections for the same service)
-ZENDESK_CONNECTION_NAME = os.getenv("ZENDESK_CONNECTION_NAME")
-SLACK_CONNECTION_NAME = os.getenv("SLACK_CONNECTION_NAME")
-NOTION_CONNECTION_NAME = os.getenv("NOTION_CONNECTION_NAME")
+# Connection Names, exactly as in the Scalekit dashboard (AgentKit → Connections).
+# Checked at startup and passed to every tool call.
+ZENDESK_CONNECTION_NAME = os.getenv("ZENDESK_CONNECTION_NAME", "zendesk")
+SLACK_CONNECTION_NAME = os.getenv("SLACK_CONNECTION_NAME", "slack")
+NOTION_CONNECTION_NAME = os.getenv("NOTION_CONNECTION_NAME", "notion")
 
 # Application settings
 SLACK_SUPPORT_CHANNEL = os.getenv("SLACK_SUPPORT_CHANNEL")

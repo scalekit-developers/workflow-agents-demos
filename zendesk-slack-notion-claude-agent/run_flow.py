@@ -126,8 +126,10 @@ def main() -> int:
         if not conn_map[conn_name].check_auth():
             all_active = False
 
+    # Every connector was checked above, so one run prints every step the developer needs.
     if not all_active:
-        logger.warning("Some connectors not authorized. Proceeding anyway.")
+        logger.error("Authorize the connectors above, then run again")
+        return 1
 
     # ── Polling or One-Time Mode ───────────────────────────────────────
     if config.polling_mode:
