@@ -4,3 +4,7 @@ __pycache__/
 .venv/
 state/processed_periods.json
 .DS_Store
+
+# Setup files from the README agent prompt
+.agents/
+skills-lock.json
