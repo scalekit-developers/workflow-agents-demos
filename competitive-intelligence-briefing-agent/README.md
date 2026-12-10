@@ -119,7 +119,7 @@ In the [Scalekit dashboard](https://scalekit.com), add three connections under A
 
 **Slack**: Complete the OAuth flow with `chat:write` scope (or MCP equivalent). No channel membership is required since this agent only sends DMs.
 
-**Copy the exact connection names** shown in your dashboard into `.env`. Scalekit auto-suffixes these per workspace (e.g. `salesforce-1`), so the generic provider labels won't work for the Step 0 auth check or for disambiguating `execute_tool()` calls when one identifier has multiple connections of the same provider type.
+**Copy the exact connection names** shown in your dashboard into `.env`. Scalekit may suffix these per workspace, so the generic provider labels won't work for the Step 0 auth check or for disambiguating `execute_tool()` calls when one identifier has multiple connections of the same provider type.
 
 ### 4. Point the agent at your real data
 
@@ -185,7 +185,7 @@ Environment variables (set in `.env`):
 | `GONG_USER` | - | Required: identity used to authorize Gong |
 | `NOTION_USER` | - | Required: identity used to authorize Notion |
 | `SLACK_USER` | - | Required: identity used to authorize Slack |
-| `GONG_CONNECTOR` | `GONG` | Exact connection name from the Scalekit dashboard (placeholder; replace with your workspace's real connection name, e.g. `gong-wkAzsGmi`) |
+| `GONG_CONNECTOR` | `GONG` | Exact connection name from the Scalekit dashboard (placeholder; replace with your workspace's real connection name, such as `gong`) |
 | `NOTION_CONNECTOR` | `notionmcp` | Exact connection name; must be an MCP-variant Notion connection |
 | `SLACK_CONNECTOR` | `slackmcp` | Exact connection name; must be an MCP-variant Slack connection |
 | `PMM_EMAIL` | - | Required: the PMM this cycle runs on behalf of |

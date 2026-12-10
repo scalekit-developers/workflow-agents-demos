@@ -32,8 +32,8 @@ class Config:
         self.slack_user = os.environ.get("SLACK_USER")
 
         # Connector names -- must match the exact connection name shown in the
-        # Scalekit dashboard, which is often auto-suffixed per workspace
-        # (e.g. "salesforce-1"), not just the generic provider label.
+        # Scalekit dashboard, which may be suffixed per workspace, not just the
+        # generic provider label.
         # Never hardcode a guessed connection name: verify yours via
         # list_connected_accounts / the dashboard before relying on defaults.
         #
