@@ -28,14 +28,13 @@ class Config:
         self.slack_user = os.environ.get("SLACK_USER")
         self.google_sheets_user = os.environ.get("GOOGLE_SHEETS_USER")
 
-        # Connector names -- must match the exact connection name shown in the
-        # Scalekit dashboard, which is often auto-suffixed per workspace
-        # (e.g. "salesforce-1", "googlesheets-BOzvgKS0"), not just the generic
-        # provider label. Verified live against this workspace's connections.
-        self.salesforce_connector = os.environ.get("SALESFORCE_CONNECTOR", "salesforce-1")
+        # Connection Names -- must match the name given to each connection in the
+        # Scalekit dashboard. The defaults are the connectors' own names, as on
+        # docs.scalekit.com.
+        self.salesforce_connector = os.environ.get("SALESFORCE_CONNECTOR", "salesforce")
         self.hubspot_connector = os.environ.get("HUBSPOT_CONNECTOR", "hubspot")
         self.slack_connector = os.environ.get("SLACK_CONNECTOR", "slackmcp")
-        self.google_sheets_connector = os.environ.get("GOOGLE_SHEETS_CONNECTOR", "googlesheets-BOzvgKS0")
+        self.google_sheets_connector = os.environ.get("GOOGLE_SHEETS_CONNECTOR", "googlesheets")
 
         # Analyst running this cycle -- used only as a label in commentary/state,
         # since Salesforce/HubSpot pipeline queries here are org-wide (open pipeline),

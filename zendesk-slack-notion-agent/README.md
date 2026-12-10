@@ -203,17 +203,17 @@ Copy `.env.example` to `.env` and fill in the values below.
 | `NOTION_KB_DATABASE_ID` | Notion database ID for the knowledge base |
 | `GOOGLE_API_KEY` | Google API key for Gemini (used by Google ADK) |
 
-### Connection names (recommended)
+### Connection names
 
-Set these to pin each tool call to a specific connector. Without them, Scalekit resolves by identifier alone — which fails if the same identifier has multiple connections for the same service.
+Each must match a Connection Name in the Scalekit dashboard (AgentKit → Connections). The agent checks every connection at startup, prints an authorization link for each account that isn't ACTIVE, and pins every tool call to its connection.
 
 | Variable | Description |
 |----------|-------------|
-| `ZENDESK_CONNECTION_NAME` | Connector name for Zendesk, e.g. `zendesk-xxxxxxxx` |
-| `SLACK_CONNECTION_NAME` | Connector name for Slack, e.g. `slack-xxxxxxxx` |
-| `NOTION_CONNECTION_NAME` | Connector name for Notion, e.g. `notion-xxxxxxxx` |
+| `ZENDESK_CONNECTION_NAME` | Connection Name for Zendesk, default `zendesk` |
+| `SLACK_CONNECTION_NAME` | Connection Name for Slack, default `slack` |
+| `NOTION_CONNECTION_NAME` | Connection Name for Notion, default `notion` |
 
-> Find your connector names in Scalekit dashboard -> Connected Accounts -> the **connector** column.
+> Find your Connection Names in the Scalekit dashboard -> AgentKit -> Connections.
 
 ### Optional
 

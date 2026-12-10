@@ -6,6 +6,7 @@ import logging
 from typing import List, Dict, Any
 
 from scalekit import ScalekitClient
+from scalekit.common.exceptions import ScalekitNotFoundException
 from google import genai as _genai
 
 import settings
@@ -192,9 +193,11 @@ def fetch_new_tickets() -> dict:
             tool_name="zendesk_tickets_list",
             identifier=settings.ZENDESK_IDENTIFIER,
             connection_name=settings.ZENDESK_CONNECTION_NAME,
-            tool_input={"status": "new", "sort_by": "created_at", "sort_order": "asc"},
+            tool_input={"sort_by": "created_at", "sort_order": "desc", "per_page": 100},
         )
-        raw = (resp.data or {}).get("tickets", [])
+        # zendesk_tickets_list has no status filter: read the 100 newest tickets, keep the
+        # new ones, and handle them oldest first.
+        raw = [t for t in (resp.data or {}).get("tickets", []) if t.get("status") == "new"][::-1]
         # Keep only fields needed downstream; large payloads cause MALFORMED_FUNCTION_CALL
         tickets = [
             {
@@ -348,9 +351,46 @@ def run_pipeline() -> None:
 # Main loop
 # ---------------------------------------------------------------------------
 
+def check_connections() -> bool:
+    """Check every connector, printing a link (or a missing-connection line) for each one that isn't ACTIVE."""
+    all_active = True
+    for name, identifier in [
+        (settings.ZENDESK_CONNECTION_NAME, settings.ZENDESK_IDENTIFIER),
+        (settings.SLACK_CONNECTION_NAME, settings.SLACK_IDENTIFIER),
+        (settings.NOTION_CONNECTION_NAME, settings.NOTION_IDENTIFIER),
+    ]:
+        try:
+            resp = sk.actions.get_or_create_connected_account(connection_name=name, identifier=identifier)
+        except ScalekitNotFoundException:
+            logger.error("%s  Connection '%s' not found. In the Scalekit dashboard, go to "
+                         "AgentKit → Connections and add it with exactly that Connection Name.",
+                         STEP_ICONS["error"], name)
+            all_active = False
+            continue
+        except Exception as exc:
+            logger.error("%s  Failed to check %s: %s", STEP_ICONS["error"], name, str(exc).split("\n")[0])
+            all_active = False
+            continue
+        status = resp.connected_account.status
+        if status == "ACTIVE":
+            logger.info("%s  %s (%s) ACTIVE", STEP_ICONS["done"], name, identifier)
+            continue
+        all_active = False
+        try:
+            link = sk.actions.get_authorization_link(connection_name=name, identifier=identifier).link
+            logger.warning("%s  %s (%s) is %s. Authorize: %s", STEP_ICONS["warn"], name, identifier, status, link)
+        except Exception as exc:
+            logger.warning("%s  %s (%s) is %s. Authorize it in the Scalekit dashboard (%s)",
+                           STEP_ICONS["warn"], name, identifier, status, str(exc).split("\n")[0])
+    return all_active
+
+
 def main() -> None:
     """Run the support workflow loop, polling every POLL_INTERVAL seconds."""
     _banner()
+    if not check_connections():
+        logger.error("%s  Authorize the connectors above, then run again", STEP_ICONS["error"])
+        sys.exit(1)
     cycle = 0
     while True:
         cycle += 1

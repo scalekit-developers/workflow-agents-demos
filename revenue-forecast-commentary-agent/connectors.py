@@ -6,15 +6,15 @@ no token management, no credential storage in code.
 
 Tool names and parameter shapes below are verified live against this workspace's
 Scalekit environment (env_20324953475777334) at build time -- not guessed:
-  - salesforce_soql_execute(soql_query=...)                    (SALESFORCE, connector "salesforce-1")
+  - salesforce_soql_execute(soql_query=...)                    (SALESFORCE, connector "salesforce")
       -> flat dict: {"totalSize": N, "records": [...], "done": true}
-  - hubspot_deal_pipelines_list(objectType="deals")             (HUBSPOT, connector "hubspot")
-  - hubspot_deals_search(filterGroups=[...], properties=[...])  (HUBSPOT)
+  - hubspot_deal_pipelines_list()                                (HUBSPOT, connector "hubspot")
+  - hubspot_deals_search(filterGroups="<json>", properties=[...], after=)  (HUBSPOT)
       -> flat dict: {"total": N, "results": [...]}. Note: HUBSPOTMCP also exists
          in the Scalekit tool catalog (search_crm_objects etc.) but has NO
          connected account in this workspace (only plain "hubspot" is ACTIVE),
          so this agent uses the plain HUBSPOT connector exclusively.
-  - slackmcp_slack_search_channels(query=...),
+  - slackmcp_slack_search_channels(natural_language_query=..., keywords=[...]),
     slackmcp_slack_send_message(channel_id=..., message=...)    (SLACKMCP)
       -> MCP envelope: {"content": [{"type": "text", "text": "<json-string>"}]}
   - googlesheets_read_spreadsheet(spreadsheet_id=...),
@@ -29,6 +29,8 @@ Scalekit environment (env_20324953475777334) at build time -- not guessed:
 import json
 import logging
 from typing import Any, Dict, List, Optional
+
+from scalekit.common.exceptions import ScalekitNotFoundException
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +80,12 @@ class Connector:
                 identifier=self.identifier,
             )
             status = resp.connected_account.status
+        except ScalekitNotFoundException:
+            logger.error(
+                f"Connection '{self.connector_name}' not found. In the Scalekit dashboard, go to "
+                "AgentKit → Connections and add it with exactly that Connection Name."
+            )
+            return False
         except Exception as e:
             logger.error(f"Failed to check {self.connector_name} auth: {e}")
             return False
@@ -121,7 +129,7 @@ class Connector:
 class SalesforceConnector(Connector):
     """Salesforce API operations -- open pipeline by stage via SOQL."""
 
-    def __init__(self, actions, identifier: str, connector_name: str = "salesforce-1"):
+    def __init__(self, actions, identifier: str, connector_name: str = "salesforce"):
         super().__init__(actions, connector_name, identifier)
 
     def list_open_opportunities(self, extra_where: str = "") -> List[Dict]:
@@ -163,45 +171,35 @@ class HubSpotConnector(Connector):
 
     def list_deal_pipelines(self) -> List[Dict]:
         """Fetch all deal pipelines and their stages (id, label, isClosed metadata)."""
-        data = self.execute_tool("hubspot_deal_pipelines_list", objectType="deals") or {}
+        data = self.execute_tool("hubspot_deal_pipelines_list") or {}
         return data.get("results") or []
 
     def list_open_deals(self, open_stage_ids: List[str], limit: int = 100) -> List[Dict]:
         """
         Fetch deals whose dealstage is one of the given open-stage IDs,
-        paginating via offset until exhausted.
+        paginating via HubSpot's `after` cursor until exhausted.
         """
         if not open_stage_ids:
             return []
 
         deals: List[Dict] = []
-        offset = 0
+        after: Optional[str] = None
         properties = ["dealname", "amount", "dealstage", "closedate", "pipeline"]
+        # hubspot_deals_search takes filterGroups as a JSON string (docs.scalekit.com/agentkit/connectors/hubspot/)
+        filter_groups = json.dumps([
+            {"filters": [{"propertyName": "dealstage", "operator": "IN", "values": open_stage_ids}]}
+        ])
 
         while True:
-            data = self.execute_tool(
-                "hubspot_deals_search",
-                filterGroups=[
-                    {
-                        "filters": [
-                            {
-                                "propertyName": "dealstage",
-                                "operator": "IN",
-                                "values": open_stage_ids,
-                            }
-                        ]
-                    }
-                ],
-                properties=properties,
-                limit=limit,
-                offset=offset,
-            ) or {}
+            kwargs: Dict[str, Any] = {"filterGroups": filter_groups, "properties": properties, "limit": limit}
+            if after:
+                kwargs["after"] = after
+            data = self.execute_tool("hubspot_deals_search", **kwargs) or {}
             batch = data.get("results") or []
             deals.extend(batch)
 
-            total = data.get("total", 0)
-            offset += len(batch)
-            if not batch or offset >= total:
+            after = ((data.get("paging") or {}).get("next") or {}).get("after")
+            if not batch or not after:
                 break
 
         return deals
@@ -233,7 +231,11 @@ class SlackConnector(Connector):
         if channel_name_or_id[:1] in ("C", "D", "G", "U") and channel_name_or_id.isalnum():
             return channel_name_or_id
 
-        data = self.execute_tool("slackmcp_slack_search_channels", query=stripped) or {}
+        data = self.execute_tool(
+            "slackmcp_slack_search_channels",
+            natural_language_query=f"channel named {stripped}",
+            keywords=[stripped],
+        ) or {}
         # SlackMCP's search tools return a markdown-formatted "results" string,
         # not structured JSON -- verified live. Parse the "Permalink" archive
         # URL's channel ID segment out of the first matching result block.
@@ -259,7 +261,7 @@ class GoogleSheetsConnector(Connector):
     already exist" constraint).
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "googlesheets-BOzvgKS0"):
+    def __init__(self, actions, identifier: str, connector_name: str = "googlesheets"):
         super().__init__(actions, connector_name, identifier)
 
     def list_sheet_titles(self, spreadsheet_id: str) -> List[str]:

@@ -9,7 +9,7 @@ workspace's Scalekit environment (env_20324953475777334) at build time --
 not guessed:
 
   - notionmcp_notion-search(query=)                                (NOTIONMCP,
-        connector "notionmcp-chAb8Lfz")
+        connector "notionmcp")
       -> Verified live: MCP envelope {"content": [{"type": "text", "text":
          "<json-string>"}]}, decoded JSON shape {"results": [{"id":...,
          "title":..., "url":..., "type": "page", ...}], "type":
@@ -30,7 +30,7 @@ not guessed:
          search). This is what find_battlecard_page() parses to reliably
          find a competitor's battlecard child page under the configured
          parent, and what provisioning.py uses as its reachability check.
-  - slackmcp_slack_search_users(query=)                            (SLACKMCP,
+  - slackmcp_slack_search_users(natural_language_query=, keywords=)  (SLACKMCP,
         connector "slackmcp")
       -> Verified live: a name query returned a markdown "results" string
          (not structured JSON) listing Name/User ID/Email/Permalink blocks,
@@ -170,11 +170,11 @@ class Connector:
             link when available.
           - The connection doesn't exist at all (RESOURCE_NOT_FOUND, the
             live-verified behavior for GONG in this workspace): logged as
-            "not configured" rather than a generic error, since that's a
+            "Connection '<name>' not found" rather than a generic error, since that's a
             distinct and expected state for a not-yet-set-up connector, not
             necessarily a broken one.
-        Never raises -- a connector being down is reported, not fatal, for
-        the Step 0 auth check as a whole.
+        Never raises: it reports the state and returns False, and run_flow.py
+        stops after Step 0 if any connector isn't ACTIVE.
         """
         try:
             resp = self.actions.get_or_create_connected_account(
@@ -184,9 +184,9 @@ class Connector:
             status = resp.connected_account.status
         except Exception as e:
             if _is_not_found_error(e):
-                logger.warning(
-                    f"{self.connector_name} ({self.identifier}) -- NOT CONFIGURED "
-                    f"(no connection exists in this Scalekit workspace yet)"
+                logger.error(
+                    f"Connection '{self.connector_name}' not found. In the Scalekit dashboard, go to "
+                    "AgentKit → Connections and add it with exactly that Connection Name."
                 )
             else:
                 logger.error(f"Failed to check {self.connector_name} auth: {e}")
@@ -251,7 +251,7 @@ class GongConnector(Connector):
     actionable message rather than silently proceeding with fake data.
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "GONG", workspace_id: str = ""):
+    def __init__(self, actions, identifier: str, connector_name: str = "gong", workspace_id: str = ""):
         super().__init__(actions, connector_name, identifier)
         self.workspace_id = workspace_id or None
 
@@ -358,7 +358,7 @@ class NotionConnector(Connector):
     only looks one up and links to it.
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "notionmcp-chAb8Lfz"):
+    def __init__(self, actions, identifier: str, connector_name: str = "notionmcp"):
         super().__init__(actions, connector_name, identifier)
 
     def verify_parent_page(self, parent_page_id: str) -> bool:
@@ -470,7 +470,11 @@ class SlackConnector(Connector):
         if email_or_name.startswith("U") and email_or_name.isalnum() and len(email_or_name) >= 9:
             return email_or_name
 
-        data = self.execute_tool("slackmcp_slack_search_users", query=email_or_name) or {}
+        data = self.execute_tool(
+            "slackmcp_slack_search_users",
+            natural_language_query=f"user {email_or_name}",
+            keywords=[email_or_name],
+        ) or {}
         results_text = data.get("results", "") if isinstance(data, dict) else ""
         return _extract_user_id_matching(results_text, email_or_name)
 
