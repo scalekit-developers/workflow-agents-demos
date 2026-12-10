@@ -19,7 +19,7 @@ Names must match exactly. The run creates a connected account per identifier and
 | Name | Where to get it | Required |
 |---|---|---|
 | `SCALEKIT_ENVIRONMENT_URL`, `SCALEKIT_CLIENT_ID`, `SCALEKIT_CLIENT_SECRET` | app.scalekit.com → Developers → Settings → API Credentials. The developer pastes these | yes |
-| `ENGINEER_ID` | The engineer's identifier: any stable ID the developer picks, often their email address | yes (or `ENGINEERS`) |
+| `ENGINEER_IDENTIFIER` | The engineer's identifier: any stable ID the developer picks, often their email address | yes (or `ENGINEERS`) |
 | `ENGINEER_NAME` | The name shown in the digest | yes |
 | `GITHUB_USERNAME` | The engineer's GitHub username | yes |
 | `GITHUB_REPOS`, `GITHUB_ORG` | Comma-separated `owner/repo` pairs to check; or an org whose repos are listed | one of them |
