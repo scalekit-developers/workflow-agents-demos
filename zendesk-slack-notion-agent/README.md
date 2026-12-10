@@ -209,9 +209,9 @@ Each must match a Connection Name in the Scalekit dashboard (AgentKit → Connec
 
 | Variable | Description |
 |----------|-------------|
-| `ZENDESK_CONNECTION_NAME` | Connector name for Zendesk, default `zendesk` |
-| `SLACK_CONNECTION_NAME` | Connector name for Slack, default `slack` |
-| `NOTION_CONNECTION_NAME` | Connector name for Notion, default `notion` |
+| `ZENDESK_CONNECTION_NAME` | Connection Name for Zendesk, default `zendesk` |
+| `SLACK_CONNECTION_NAME` | Connection Name for Slack, default `slack` |
+| `NOTION_CONNECTION_NAME` | Connection Name for Notion, default `notion` |
 
 > Find your Connection Names in the Scalekit dashboard -> AgentKit -> Connections.
 

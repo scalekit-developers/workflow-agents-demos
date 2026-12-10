@@ -173,8 +173,8 @@ class Connector:
             "Connection '<name>' not found" rather than a generic error, since that's a
             distinct and expected state for a not-yet-set-up connector, not
             necessarily a broken one.
-        Never raises -- a connector being down is reported, not fatal, for
-        the Step 0 auth check as a whole.
+        Never raises: it reports the state and returns False, and run_flow.py
+        stops after Step 0 if any connector isn't ACTIVE.
         """
         try:
             resp = self.actions.get_or_create_connected_account(

@@ -193,10 +193,11 @@ def fetch_new_tickets() -> dict:
             tool_name="zendesk_tickets_list",
             identifier=settings.ZENDESK_IDENTIFIER,
             connection_name=settings.ZENDESK_CONNECTION_NAME,
-            tool_input={"sort_by": "created_at", "sort_order": "asc"},
+            tool_input={"sort_by": "created_at", "sort_order": "desc", "per_page": 100},
         )
-        # zendesk_tickets_list has no status filter, so keep only new tickets here.
-        raw = [t for t in (resp.data or {}).get("tickets", []) if t.get("status") == "new"]
+        # zendesk_tickets_list has no status filter: read the 100 newest tickets, keep the
+        # new ones, and handle them oldest first.
+        raw = [t for t in (resp.data or {}).get("tickets", []) if t.get("status") == "new"][::-1]
         # Keep only fields needed downstream; large payloads cause MALFORMED_FUNCTION_CALL
         tickets = [
             {
@@ -388,7 +389,7 @@ def main() -> None:
     """Run the support workflow loop, polling every POLL_INTERVAL seconds."""
     _banner()
     if not check_connections():
-        logger.error("%s  Authorize the connectors above, then run again.", STEP_ICONS["error"])
+        logger.error("%s  Authorize the connectors above, then run again", STEP_ICONS["error"])
         sys.exit(1)
     cycle = 0
     while True:

@@ -623,7 +623,7 @@ def poll() -> None:
 
     # Before the Google key check and the poll loop, so a first run reaches the authorization step
     if not check_freshdesk_connection():
-        log.error("%s  Authorize Freshdesk above, then run again.", ICONS["error"])
+        log.error("%s  Authorize Freshdesk above, then run again", ICONS["error"])
         sys.exit(1)
 
     try:
