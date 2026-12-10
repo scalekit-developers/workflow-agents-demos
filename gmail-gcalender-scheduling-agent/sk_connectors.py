@@ -122,10 +122,11 @@ def check_connection(connection_name: str, identifier: str) -> bool:
 
 
 def ensure_connected(connection_names, identifier: str) -> bool:
-    """Check every connection. With a terminal, wait for the developer to authorize
-    and check again; without one (a coding agent), return False so the run stops."""
+    """Check every connection. With a terminal, wait once for the developer to
+    authorize and check again; without one (a coding agent), return False so the
+    run stops."""
     pending = [n for n in connection_names if not check_connection(n, identifier)]
-    while pending and sys.stdin.isatty():
+    if pending and sys.stdin.isatty():
         try:
             input("Press Enter after completing authorization...")
         except (EOFError, KeyboardInterrupt):
