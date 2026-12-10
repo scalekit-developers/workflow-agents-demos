@@ -122,7 +122,8 @@ _REOPEN_MSG = "We are sorry to hear that. We have reopened this ticket and will 
 APP_NAME = "freshdesk_csat_agent"
 
 
-def validate_config() -> None:
+def validate_config(google: bool = True) -> None:
+    """Check required env vars: the Scalekit ones, then the Google key unless google=False."""
     missing = []
     if not SCALEKIT_ENVIRONMENT_URL or "scalekit" not in SCALEKIT_ENVIRONMENT_URL or "yourenv" in SCALEKIT_ENVIRONMENT_URL:
         missing.append("SCALEKIT_ENVIRONMENT_URL")
@@ -132,7 +133,7 @@ def validate_config() -> None:
         missing.append("SCALEKIT_CLIENT_SECRET")
     if not FRESHDESK_IDENTIFIER or FRESHDESK_IDENTIFIER == "your@email.com":
         missing.append("FRESHDESK_IDENTIFIER")
-    if not GOOGLE_API_KEY or GOOGLE_API_KEY in ("your_google_adk_api_key", "your_google_api_key"):
+    if google and (not GOOGLE_API_KEY or GOOGLE_API_KEY in ("your_google_adk_api_key", "your_google_api_key")):
         missing.append("GOOGLE_ADK_API_KEY")
     if missing:
         raise ValueError(
@@ -573,11 +574,41 @@ def _banner() -> None:
 # Poll loop
 # ---------------------------------------------------------------------------
 
+def check_freshdesk_connection() -> bool:
+    """Return True if the Freshdesk connected account is ACTIVE; else print the link or the missing-connection line."""
+    from scalekit.common.exceptions import ScalekitNotFoundException
+    actions = _get_sk().actions
+    try:
+        resp = actions.get_or_create_connected_account(
+            connection_name=FRESHDESK_CONNECTION, identifier=FRESHDESK_IDENTIFIER,
+        )
+    except ScalekitNotFoundException:
+        log.error("%s  Connection '%s' not found. In the Scalekit dashboard, go to AgentKit → Connections "
+                  "and add it with exactly that Connection Name.", ICONS["error"], FRESHDESK_CONNECTION)
+        return False
+    except Exception as exc:
+        log.error("%s  Failed to check %s: %s", ICONS["error"], FRESHDESK_CONNECTION, str(exc).split("\n")[0])
+        return False
+    status = resp.connected_account.status
+    if status == "ACTIVE":
+        log.info("%s  %s connected account ACTIVE", ICONS["done"], FRESHDESK_CONNECTION)
+        return True
+    try:
+        link = actions.get_authorization_link(
+            connection_name=FRESHDESK_CONNECTION, identifier=FRESHDESK_IDENTIFIER,
+        ).link
+        log.warning("%s  %s connected account is %s. Authorize: %s", ICONS["warn"], FRESHDESK_CONNECTION, status, link)
+    except Exception as exc:
+        log.warning("%s  %s connected account is %s. Authorize it in the Scalekit dashboard (%s)",
+                    ICONS["warn"], FRESHDESK_CONNECTION, status, str(exc).split("\n")[0])
+    return False
+
+
 def poll() -> None:
     _banner()
 
     try:
-        validate_config()
+        validate_config(google=False)
     except ValueError as exc:
         log.error("%s  Configuration error:\n  %s", ICONS["error"], exc)
         sys.exit(1)
@@ -588,6 +619,17 @@ def poll() -> None:
         log.info("%s  Scalekit connected", ICONS["done"])
     except Exception as exc:
         log.error("%s  Cannot connect to Scalekit: %s", ICONS["error"], exc)
+        sys.exit(1)
+
+    # Before the Google key check and the poll loop, so a first run reaches the authorization step
+    if not check_freshdesk_connection():
+        log.error("%s  Authorize Freshdesk above, then run again.", ICONS["error"])
+        sys.exit(1)
+
+    try:
+        validate_config()
+    except ValueError as exc:
+        log.error("%s  Configuration error:\n  %s", ICONS["error"], exc)
         sys.exit(1)
 
     # Pre-warm ADK runner at startup to catch bad API keys before first poll

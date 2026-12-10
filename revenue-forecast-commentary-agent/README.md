@@ -108,7 +108,7 @@ In the [Scalekit dashboard](https://scalekit.com), add four connections under Ag
 
 **Google Sheets**: Complete the OAuth flow with access to the spreadsheet you'll use as the log destination.
 
-**Copy the exact connection names** shown in your dashboard into `.env`. Scalekit auto-suffixes these per workspace (e.g. `salesforce-1`, `googlesheets-BOzvgKS0`), so the generic provider labels won't work for the Step 0 auth check or for disambiguating `execute_tool()` calls when one identifier has multiple connections of the same provider type. See `SALESFORCE_CONNECTOR`, `HUBSPOT_CONNECTOR`, `SLACK_CONNECTOR`, `GOOGLE_SHEETS_CONNECTOR` in Configuration below.
+**Copy the exact connection names** shown in your dashboard into `.env`. Scalekit auto-suffixes these per workspace (e.g. `salesforce-1`), so the generic provider labels won't work for the Step 0 auth check or for disambiguating `execute_tool()` calls when one identifier has multiple connections of the same provider type. See `SALESFORCE_CONNECTOR`, `HUBSPOT_CONNECTOR`, `SLACK_CONNECTOR`, `GOOGLE_SHEETS_CONNECTOR` in Configuration below.
 
 ### 4. Point the agent at your real data
 
@@ -186,7 +186,7 @@ Environment variables (set in `.env`):
 | `SALESFORCE_CONNECTOR` | `salesforce-1` | Exact connection name from the Scalekit dashboard |
 | `HUBSPOT_CONNECTOR` | `hubspot` | Exact connection name; must be the plain REST HubSpot connector, not HUBSPOTMCP |
 | `SLACK_CONNECTOR` | `slackmcp` | Exact connection name; must be an MCP-variant Slack connection |
-| `GOOGLE_SHEETS_CONNECTOR` | `googlesheets-BOzvgKS0` | Exact connection name (often auto-suffixed) |
+| `GOOGLE_SHEETS_CONNECTOR` | `googlesheets` | Exact connection name (often auto-suffixed) |
 | `ANALYST_EMAIL` | - | Required: analyst this cycle is labeled under |
 | `FORECAST_PERIOD` | current ISO week | Display label only, used in commentary and the Sheets log, e.g. `Q3 2026`. Does not gate the Slack post |
 | `SLACK_CHANNEL` | `#revenue-ops` | Channel name (resolved to an ID) or a literal channel/user ID |

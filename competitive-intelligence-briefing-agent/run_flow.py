@@ -12,12 +12,11 @@ Scalekit handles OAuth for all three connectors -- token storage,
 refresh, and every API call go through actions.execute_tool(). No manual
 token management, no direct API imports.
 
-Gong availability: Step 0 and Step 0.5 report Gong's connector status
-without crashing if it is ever unauthorized or unreachable (Gong's
-availability is a per-run data condition, not a static config error -- see
-provisioning.py); Step 1 is where a genuinely unreachable Gong produces a
-specific, actionable failure with exit code 1. See README Prerequisites for
-what connecting GONG requires.
+Connector availability: Step 0 checks every connector, prints an
+authorization link (or a "Connection '<name>' not found" line) for each one
+that isn't ACTIVE, and then exits with code 1. Step 1 still fails clearly if
+Gong becomes unreachable mid-run. See README Prerequisites for what
+connecting GONG requires.
 
 Setup:
   cp .env.example .env        # fill in your credentials
@@ -376,12 +375,10 @@ def main() -> int:
         if not conn.check_auth():
             all_active = False
 
+    # Every connector was checked above, so one run prints every step the developer needs.
     if not all_active:
-        logger.warning(
-            "Some connectors are not authorized. Proceeding anyway -- Gong being "
-            "unauthorized/unconfigured is a known, handled state (see README); "
-            "Step 1 will fail clearly and specifically if Gong truly cannot be reached."
-        )
+        logger.error("Authorize the connectors above, then run again")
+        return 1
 
     logger.info("Step 0.5: Verifying Notion battlecards parent page")
     notion = NotionConnector(actions, cfg.notion_user, cfg.notion_connector)
