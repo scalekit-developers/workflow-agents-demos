@@ -205,10 +205,10 @@ def ensure_authorized(connector: str) -> None:
 
     except ScalekitNotFoundException:
         log.error(
-            "%s  %s — connection '%s' not found in Scalekit.\n"
-            "       Go to app.scalekit.com → AgentKit → Connections and add it,\n"
-            "       then set %s_CONNECTION_NAME in .env to the exact connector name.",
-            ICONS["error"], connector, connection_name, connector.upper()
+            "%s  Connection '%s' not found. In the Scalekit dashboard, go to "
+            "AgentKit → Connections and add it with exactly that Connection Name "
+            "(or set %s_CONNECTION_NAME in .env to yours).",
+            ICONS["error"], connection_name, connector.upper()
         )
         _unavailable.add(connector)
 
@@ -539,10 +539,8 @@ def main() -> None:
     if missing_critical:
         for c in missing_critical:
             log.error(
-                "%s  %s is unavailable — cannot continue.\n"
-                "       Add connector '%s' in Scalekit → AgentKit → Connections,\n"
-                "       authorize it, then set %s_CONNECTION_NAME in .env.",
-                ICONS["error"], c, CONNECTORS[c][1], c.upper()
+                "%s  %s is unavailable — cannot continue. Authorize it as above, then run again.",
+                ICONS["error"], c
             )
         sys.exit(1)
 

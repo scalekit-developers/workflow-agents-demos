@@ -155,7 +155,7 @@ Environment variables (set in `.env`):
 | `SLACK_USER` | - | Required: identity used to authorize Slack |
 | `GOOGLE_DRIVE_USER` | - | Required: identity used to authorize Google Drive |
 | `SALESFORCE_CONNECTOR` | `salesforce` | Connection Name from the Scalekit dashboard |
-| `SLACK_CONNECTOR` | `slackmcp` | Exact connection name; must be an MCP-variant Slack connection |
+| `SLACK_CONNECTOR` | `slackmcp` | Connection Name from the Scalekit dashboard; must be a Slack MCP connection |
 | `GOOGLE_DRIVE_CONNECTOR` | `googledrive` | Connection Name from the Scalekit dashboard |
 | `AE_EMAIL` | - | Required: Account Executive this run is on behalf of |
 | `OPPORTUNITY_ID` | (empty) | Exact Salesforce Opportunity Id; at least one of `OPPORTUNITY_ID` / `OPPORTUNITY_NAME` is required |

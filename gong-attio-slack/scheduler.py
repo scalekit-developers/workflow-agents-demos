@@ -105,7 +105,11 @@ def main():
         return job_wrapper()
 
     # Schedule mode: authorize every connector first, so the loop never runs unauthorized
-    _, _, connect = _init()
+    try:
+        _, _, connect = _init()
+    except Exception as e:
+        logger.error(f"Could not start the Scalekit client: {e}")
+        return 1
     if not authorize_all(connect, settings, logger):
         return 1
 

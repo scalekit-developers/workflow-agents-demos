@@ -339,7 +339,8 @@ def get_granola_history(attendee_emails: list[str], company_name: str) \
             log.debug("%s  Granola: empty response for '%s'", ICONS["skip"], query)
             continue
 
-        raw_meetings = data.get("meetings") or data.get("results") or []
+        # The tool takes no limit: keep the five meetings the call used to ask for.
+        raw_meetings = (data.get("meetings") or data.get("results") or [])[:5]
 
         if not raw_meetings:
             # MCP content[] wrapper — check for no-data signal
