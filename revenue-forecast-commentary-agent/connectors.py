@@ -6,7 +6,7 @@ no token management, no credential storage in code.
 
 Tool names and parameter shapes below are verified live against this workspace's
 Scalekit environment (env_20324953475777334) at build time -- not guessed:
-  - salesforce_soql_execute(soql_query=...)                    (SALESFORCE, connector "salesforce-1")
+  - salesforce_soql_execute(soql_query=...)                    (SALESFORCE, connector "salesforce")
       -> flat dict: {"totalSize": N, "records": [...], "done": true}
   - hubspot_deal_pipelines_list()                                (HUBSPOT, connector "hubspot")
   - hubspot_deals_search(filterGroups="<json>", properties=[...], after=)  (HUBSPOT)
@@ -129,7 +129,7 @@ class Connector:
 class SalesforceConnector(Connector):
     """Salesforce API operations -- open pipeline by stage via SOQL."""
 
-    def __init__(self, actions, identifier: str, connector_name: str = "salesforce-1"):
+    def __init__(self, actions, identifier: str, connector_name: str = "salesforce"):
         super().__init__(actions, connector_name, identifier)
 
     def list_open_opportunities(self, extra_where: str = "") -> List[Dict]:

@@ -8,7 +8,7 @@ Python agent: finds competitor mentions in recent Gong calls, reads each competi
 ## Scalekit setup (dashboard → AgentKit → Connections)
 | Connection Name | App | OAuth app and what the account needs |
 |---|---|---|
-| `GONG` (or `GONG_CONNECTOR`) | Gong | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
+| `gong` (or `GONG_CONNECTOR`) | Gong | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
 | `notionmcp` (or `NOTION_CONNECTOR`) | Notion MCP | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
 | `slackmcp` (or `SLACK_CONNECTOR`) | Slack MCP | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
 

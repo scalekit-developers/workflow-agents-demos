@@ -8,7 +8,7 @@ Python agent: reads open pipeline from Salesforce and HubSpot, posts forecast co
 ## Scalekit setup (dashboard → AgentKit → Connections)
 | Connection Name | App | OAuth app and what the account needs |
 |---|---|---|
-| `salesforce-1` (or `SALESFORCE_CONNECTOR`) | Salesforce | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
+| `salesforce` (or `SALESFORCE_CONNECTOR`) | Salesforce | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
 | `hubspot` (or `HUBSPOT_CONNECTOR`) | HubSpot | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
 | `slackmcp` (or `SLACK_CONNECTOR`) | Slack MCP | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
 | `googlesheets` (or `GOOGLE_SHEETS_CONNECTOR`) | Google Sheets | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |

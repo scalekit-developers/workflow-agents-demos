@@ -119,7 +119,7 @@ In the [Scalekit dashboard](https://scalekit.com), add three connections under A
 
 **Slack**: Complete the OAuth flow with `chat:write` scope (or MCP equivalent). No channel membership is required since this agent only sends DMs.
 
-**Copy the exact connection names** shown in your dashboard into `.env`. Scalekit may suffix these per workspace, so the generic provider labels won't work for the Step 0 auth check or for disambiguating `execute_tool()` calls when one identifier has multiple connections of the same provider type.
+**Copy the exact connection names** shown in your dashboard into `.env`. They are the names you gave each connection, and they matter for the Step 0 auth check and for disambiguating `execute_tool()` calls when one identifier has multiple connections of the same provider type.
 
 ### 4. Point the agent at your real data
 
@@ -185,7 +185,7 @@ Environment variables (set in `.env`):
 | `GONG_USER` | - | Required: identity used to authorize Gong |
 | `NOTION_USER` | - | Required: identity used to authorize Notion |
 | `SLACK_USER` | - | Required: identity used to authorize Slack |
-| `GONG_CONNECTOR` | `GONG` | Exact connection name from the Scalekit dashboard (placeholder; replace with your workspace's real connection name, such as `gong`) |
+| `GONG_CONNECTOR` | `gong` | Exact Connection Name from the Scalekit dashboard |
 | `NOTION_CONNECTOR` | `notionmcp` | Exact connection name; must be an MCP-variant Notion connection |
 | `SLACK_CONNECTOR` | `slackmcp` | Exact connection name; must be an MCP-variant Slack connection |
 | `PMM_EMAIL` | - | Required: the PMM this cycle runs on behalf of |
@@ -256,7 +256,7 @@ rm -f state/briefed_mentions.json   # reset, e.g. to force re-briefing for testi
 |-------|----------|
 | `ModuleNotFoundError: scalekit` | Run `pip install -r requirements.txt` |
 | `Missing required config: ...` | Run `cp .env.example .env` and fill in your values |
-| `Connection 'GONG' not found` | Connect Gong in the Scalekit dashboard (see Prerequisites) with exactly that Connection Name, then run again |
+| `Connection 'gong' not found` | Connect Gong in the Scalekit dashboard (see Prerequisites) with exactly that Connection Name, then run again |
 | `Gong is not configured in this Scalekit workspace` (exit 1) | Same as above -- this is Step 1's specific failure message when Gong truly cannot be reached |
 | `connector (...) -- INACTIVE` / `PENDING_AUTH` | Open the auth link printed in logs, or authorize in the Scalekit dashboard |
 | `multiple connected accounts found for identifier` | Set the exact `*_CONNECTOR` env var for that provider; the same identifier is connected to more than one connection of that type in your workspace |

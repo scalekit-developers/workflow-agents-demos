@@ -251,7 +251,7 @@ class GongConnector(Connector):
     actionable message rather than silently proceeding with fake data.
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "GONG", workspace_id: str = ""):
+    def __init__(self, actions, identifier: str, connector_name: str = "gong", workspace_id: str = ""):
         super().__init__(actions, connector_name, identifier)
         self.workspace_id = workspace_id or None
 
