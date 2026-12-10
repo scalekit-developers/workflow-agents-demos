@@ -12,3 +12,7 @@ __pycache__/
 
 # State
 state/*.json
+
+# Setup files from the README agent prompt
+.agents/
+skills-lock.json

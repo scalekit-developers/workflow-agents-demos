@@ -26,3 +26,7 @@ Thumbs.db
 # Logs
 *.log
 
+
+# Setup files from the README agent prompt
+.agents/
+skills-lock.json
