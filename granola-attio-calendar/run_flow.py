@@ -334,7 +334,7 @@ def get_granola_history(attendee_emails: list[str], company_name: str) \
         if not query:
             continue
         data = _tool(GRANOLA_CONNECTOR, "granolamcp_query_granola_meetings",
-                     query=query, limit=5)
+                     query=query)
         if not data:
             log.debug("%s  Granola: empty response for '%s'", ICONS["skip"], query)
             continue

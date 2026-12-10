@@ -9,7 +9,8 @@ environment env_20324953475777334 at build time -- not guessed:
   - salesforce_soql_execute(soql_query=...)            (SALESFORCE) -- flat dict,
     e.g. {"totalSize": N, "done": true, "records": [...]}. No MCP envelope.
   - salesforce_sobject_get / salesforce_sobject_update  (SALESFORCE) -- flat dict.
-  - slackmcp_slack_search_public_and_private(query=...) (SLACKMCP)  -- MCP envelope
+  - slackmcp_slack_search_public_and_private(natural_language_query=, keywords=)
+                                                        (SLACKMCP)  -- MCP envelope
     {"content": [{"type": "text", "text": "<json-string>"}]}, and the parsed
     inner JSON is itself {"results": "<markdown-formatted text blob>",
     "pagination_info": "..."}. There is no structured per-message array --
@@ -198,10 +199,14 @@ class SlackConnector(Connector):
 
     def search_relevant_messages(self, keyword: str, limit: int = 20) -> str:
         """Search public + private channels for messages mentioning `keyword`. Returns raw text blob."""
+        # The tool has no `query` input: `keywords` holds exact phrases (AND'd),
+        # and `natural_language_query` reranks; `limit` is at most 20.
+        phrase = keyword.replace('"', "")
         data = self.execute_tool(
             "slackmcp_slack_search_public_and_private",
-            query=keyword,
-            limit=limit,
+            natural_language_query=f"messages about {phrase}",
+            keywords=[f'"{phrase}"'],
+            limit=min(limit, 20),
         ) or {}
         return data.get("results", "") or ""
 
