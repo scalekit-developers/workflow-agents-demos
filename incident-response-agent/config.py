@@ -34,15 +34,13 @@ class Config:
         self.confluence_user = os.environ.get("CONFLUENCE_USER")
         self.slack_user = os.environ.get("SLACK_USER")
 
-        # Connector names -- must match the exact connection name shown in the
-        # Scalekit dashboard, which is often auto-suffixed per workspace
-        # (e.g. "notionmcp-chAb8Lfz" in a sibling repo), not just the generic
-        # provider label. Never hardcode a guessed connection name: verify yours
-        # via list_connected_accounts / the dashboard before relying on defaults.
-        self.pagerduty_connector = os.environ.get("PAGERDUTY_CONNECTOR", "PAGERDUTY")
-        self.jira_connector = os.environ.get("JIRA_CONNECTOR", "JIRA")
-        self.confluence_connector = os.environ.get("CONFLUENCE_CONNECTOR", "CONFLUENCE")
-        self.slack_connector = os.environ.get("SLACK_CONNECTOR", "SLACKMCP")
+        # Connection Names -- must match the name you gave each connection in
+        # the Scalekit dashboard (AgentKit > Connections). The defaults are the
+        # connectors' own names, as on docs.scalekit.com.
+        self.pagerduty_connector = os.environ.get("PAGERDUTY_CONNECTOR", "pagerduty")
+        self.jira_connector = os.environ.get("JIRA_CONNECTOR", "jira")
+        self.confluence_connector = os.environ.get("CONFLUENCE_CONNECTOR", "confluence")
+        self.slack_connector = os.environ.get("SLACK_CONNECTOR", "slackmcp")
 
         # The on-call engineer this incident is being handled on behalf of --
         # used as a label in logs and PagerDuty's required From-email header

@@ -18,7 +18,7 @@ SLACK_CONNECTOR  = os.getenv("SLACK_CONNECTOR",  "slack")
 
 ENGINEERS_RAW = os.getenv("ENGINEERS", "")
 
-ENGINEER_ID          = os.getenv("ENGINEER_ID", "")
+ENGINEER_ID          = os.getenv("ENGINEER_IDENTIFIER", "")
 ENGINEER_NAME        = os.getenv("ENGINEER_NAME", "")
 GITHUB_USERNAME      = os.getenv("GITHUB_USERNAME", "")
 GITHUB_REPOS         = os.getenv("GITHUB_REPOS", "")
@@ -49,7 +49,7 @@ def validate() -> None:
     if not _trimmed(OPENROUTER_API_KEY):
         missing.append("OPENROUTER_API_KEY")
     if not _trimmed(ENGINEERS_RAW) and not _trimmed(ENGINEER_ID):
-        missing.append("ENGINEERS (or ENGINEER_ID for single-engineer mode)")
+        missing.append("ENGINEERS (or ENGINEER_IDENTIFIER for single-engineer mode)")
     if missing:
         raise ValueError(
             f"Missing required env vars: {', '.join(missing)}\n"
