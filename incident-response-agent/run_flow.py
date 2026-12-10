@@ -410,10 +410,9 @@ def main() -> int:
         return 1
     except ConnectorUnavailableError as e:
         logger.error(
-            f"A required connector is not configured in this Scalekit workspace: {e}\n"
-            f"Add the missing connection under AgentKit > Connections in the Scalekit "
-            f"dashboard, complete its OAuth flow, then set the matching *_CONNECTOR env "
-            f"var to the exact connection name shown there. See README Prerequisites."
+            f"A required connection is missing ({e}). In the Scalekit dashboard, go to "
+            f"AgentKit → Connections and add it with the Connection Name in AGENTS.md "
+            f"(or the one its *_CONNECTOR variable names)."
         )
         return 1
     except ConnectorError as e:

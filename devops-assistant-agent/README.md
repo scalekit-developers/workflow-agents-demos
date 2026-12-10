@@ -138,7 +138,7 @@ If Slack sends fail, look for `AUTH EXPIRED` in the logs — the agent prints a 
 | Delegated OAuth (no hardcoded tokens) | `sk_connectors.py` — credentials loaded from env vars only, never in agent code |
 | Connected accounts by identifier | `settings.py` — `GITHUB_IDENTIFIER`, `LINEAR_IDENTIFIER`, `SLACK_IDENTIFIER` |
 | Connection name pinning | `settings.py` — `*_CONNECTION_NAME` vars passed to every `execute_tool` call |
-| Auth expiry detection + re-auth link | `sk_connectors.py` — `_maybe_generate_auth_link()` auto-generates magic link on `invalid_auth` |
+| Auth expiry detection + re-auth link | `sk_connectors.py` — `_maybe_generate_auth_link()` prints a fresh authorization link on `invalid_auth` |
 | Token lifecycle (no refresh code) | Scalekit handles refresh automatically — same `execute_tool` call works on day 1 or day 180 |
 
 ---

@@ -5,8 +5,9 @@ Delegation), Notion, and Slack.
 All APIs go through Scalekit's actions.execute_tool(). No direct API imports,
 no token management, no credential storage in code.
 
-Tool names and parameter shapes below are verified LIVE against this
-workspace's Scalekit environment (env_xxxxxxxxxxxx):
+Tool names and parameter shapes below were verified live when the example
+was written; check them against each connector's page on docs.scalekit.com
+(deelmcp_org_direct_employee_create isn't listed there, see AGENTS.md):
 
   - deelmcp_org_direct_employee_create(data={client:{legal_entity:{id=},
         team:{id=}, department:{id=}}, employee:{email=, work_email=,

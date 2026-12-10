@@ -11,10 +11,8 @@ from datetime import datetime, timedelta
 import pytz
 
 from sk_connectors import ensure_connected
-from gmail_api import GMAIL_CONNECTION
-from calendar_api import CALENDAR_CONNECTION
-from gmail_api import fetch_emails, get_message, create_draft, mark_read
-from calendar_api import get_primary_calendar_id, create_event, get_busy_slots
+from gmail_api import GMAIL_CONNECTION, fetch_emails, get_message, create_draft, mark_read
+from calendar_api import CALENDAR_CONNECTION, get_primary_calendar_id, create_event, get_busy_slots
 from parsers import parse_entities
 from slotting import suggest_slots, human_slot, iso
 
