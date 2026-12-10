@@ -9,11 +9,12 @@ from sk_connectors import execute_tool
 from slotting import derive_busy, overlaps, iso
 
 PRIMARY_CALENDAR_ID = "primary"
+CALENDAR_CONNECTION = "googlecalendar"  # Connection Name in Scalekit → AgentKit → Connections
 
 
 def get_primary_calendar_id(identifier: str) -> str:
     try:
-        data = execute_tool("googlecalendar_list_calendars", {}, identifier)
+        data = execute_tool("googlecalendar_list_calendars", {}, identifier, CALENDAR_CONNECTION)
     except Exception:
         return PRIMARY_CALENDAR_ID
 
@@ -33,14 +34,15 @@ def list_events(identifier: str, calendar_id: str,
     data = execute_tool(
         "googlecalendar_list_events",
         {
-            "calendarId": calendar_id,
-            "timeMin": time_min,
-            "timeMax": time_max,
-            "singleEvents": True,
-            "orderBy": "startTime",
-            "maxResults": max_results,
+            "calendar_id": calendar_id,
+            "time_min": time_min,
+            "time_max": time_max,
+            "single_events": True,
+            "order_by": "startTime",
+            "max_results": max_results,
         },
         identifier,
+        CALENDAR_CONNECTION,
     )
     if isinstance(data, dict):
         return data.get("items") or data.get("events") or []
@@ -84,29 +86,30 @@ def create_event(identifier: str, calendar_id: str, event: Dict[str, Any]) -> Di
         if overlaps(s, e, b0, b1):
             return {"error": "Conflict with existing event — choose another time."}
 
-    attendees = []
+    attendee_emails = []
     for a in event.get("attendees") or []:
         if isinstance(a, dict) and a.get("email"):
-            attendees.append({"email": a["email"], "optional": bool(a.get("optional", False))})
+            attendee_emails.append(a["email"])
         elif isinstance(a, str):
-            attendees.append({"email": a})
+            attendee_emails.append(a)
+
+    # The tool takes a start time and a duration, not an end time.
+    duration_min = max(1, int((e - s).total_seconds() // 60))
 
     data = execute_tool(
         "googlecalendar_create_event",
         {
-            "calendarId": calendar_id,
+            "calendar_id": calendar_id,
             "summary": event.get("summary", "Meeting"),
             "description": event.get("description", ""),
             "start_datetime": start_dt,
-            "end_datetime": end_dt,
-            "time_zone": tz,
-            "startDateTime": start_dt,
-            "endDateTime": end_dt,
-            "timeZone": tz,
-            "attendees": attendees,
-            "sendUpdates": event.get("sendUpdates", "all"),
+            "event_duration_minutes": duration_min,
+            "timezone": tz,
+            "attendees_emails": attendee_emails,
+            "send_updates": event.get("sendUpdates", "all") != "none",
         },
         identifier,
+        CALENDAR_CONNECTION,
     )
     if not isinstance(data, dict):
         return {}

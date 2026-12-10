@@ -1,4 +1,4 @@
-## gitignore for Slack Triage Agent (Python)
+## gitignore for the Gmail Scheduling Agent (Python)
 
 # Python cache
 __pycache__/

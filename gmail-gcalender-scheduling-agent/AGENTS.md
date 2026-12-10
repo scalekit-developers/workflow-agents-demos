@@ -8,8 +8,8 @@ Python agent: polls Gmail for unread scheduling requests, reads each one with Cl
 ## Scalekit setup (dashboard → AgentKit → Connections)
 | Connection Name | App | OAuth app and what the account needs |
 |---|---|---|
-| `gmail` | Gmail | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
-| `googlecalendar` | Google Calendar | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
+| `gmail` | Gmail | Your own Google OAuth app: Scalekit's credentials aren't available for Gmail. Enable the Gmail API and add the app's client ID and secret on the connection ([Gmail connector setup](https://docs.scalekit.com/agentkit/connectors/gmail/)). <<FILL: after #76: scopes>> |
+| `googlecalendar` | Google Calendar | Scalekit's OAuth app works, or your own ([Google Calendar connector setup](https://docs.scalekit.com/agentkit/connectors/googlecalendar/)). <<FILL: after #76: scopes>> |
 
 Names must match exactly. The run creates a connected account per identifier and prints a link for each one that isn't ACTIVE.
 
@@ -24,7 +24,6 @@ Names must match exactly. The run creates a connected account per identifier and
 | `DEFAULT_DURATION_MIN`, `BUFFER_MIN` | Meeting length and gap between meetings, in minutes (default 30, 10) | no |
 | `POLL_INTERVAL_SECONDS` | Seconds between Gmail polls (default 60) | no |
 | `LOG_LEVEL` | DEBUG, INFO, WARNING or ERROR | no |
-| `RETRY_*`, `FLASK_*`, `PORT`, `OAUTH_REDIRECT_URI`, `OPENAI_*`, `POLL_LOOKBACK_SECONDS`, `POLL_OVERLAP_SECONDS`, `POLL_EMPTY_FALLBACK_SECONDS`, `RESYNC_*` | Read only by `settings.py` and `service.py`; `runner.py` doesn't use them. Keep the samples | no |
 
 ## Setup and run (from this folder)
 ```bash

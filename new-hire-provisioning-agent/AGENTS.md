@@ -3,7 +3,7 @@
 Python agent: creates a new hire's employee record in Deel (or picks up hires already in Deel's onboarding tracker), provisions their Google Workspace account, creates their onboarding page in Notion, and posts a welcome message to a Slack channel. Scalekit holds every OAuth token. Entry point: `run_flow.py`.
 
 ## How to run this example
-<<FILL: after authstack #76: the template's three-step "How to run this example", word for word>>
+<<FILL: after #76>>
 
 ## Scalekit setup (dashboard → AgentKit → Connections)
 | Connection Name | App | OAuth app and what the account needs |
@@ -44,3 +44,6 @@ python3 run_flow.py
 
 ## Expected output
 <<FILL: after #76: check 3's stop lines, then the success lines>>
+
+## Gotchas
+- `deelmcp_org_direct_employee_create`, the create-mode Deel write, isn't listed on the Deel MCP connector page (https://docs.scalekit.com/agentkit/connectors/deelmcp/). Deel has no tool to delete the record it creates, so keep `NEW_HIRE_DRY_RUN=true` until the dry run's resolved IDs look right.

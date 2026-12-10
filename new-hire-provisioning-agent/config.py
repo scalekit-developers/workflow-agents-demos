@@ -30,12 +30,11 @@ class Config:
         self.slack_user = os.environ.get("SLACK_USER")
         self.google_workspace_user = os.environ.get("GOOGLE_WORKSPACE_USER")
 
-        # Connector names -- must match the exact connection name shown in the
-        # Scalekit dashboard, which is often auto-suffixed per workspace
-        # (e.g. "deelmcp-zTWsHKTh", "notionmcp-chAb8Lfz"), not just the
-        # generic provider label.
-        self.deel_connector = os.environ.get("DEEL_CONNECTOR", "deelmcp-zTWsHKTh")
-        self.notion_connector = os.environ.get("NOTION_CONNECTOR", "notionmcp-chAb8Lfz")
+        # Connection Names -- must match the name the developer gave each
+        # connection in the Scalekit dashboard (AgentKit > Connections). The
+        # defaults are the connectors' own names, as on docs.scalekit.com.
+        self.deel_connector = os.environ.get("DEEL_CONNECTOR", "deelmcp")
+        self.notion_connector = os.environ.get("NOTION_CONNECTOR", "notionmcp")
         self.slack_connector = os.environ.get("SLACK_CONNECTOR", "slackmcp")
 
         # Google Workspace via Domain-Wide Delegation. Requires a completed
@@ -47,7 +46,7 @@ class Config:
         # subject (GOOGLE_WORKSPACE_USER) must be a Workspace SUPER ADMIN --
         # a non-admin subject gets a real 403 from Google's Admin Directory
         # API even with a correctly-scoped, ACTIVE DWD connection.
-        self.google_workspace_connector = os.environ.get("GOOGLE_WORKSPACE_CONNECTOR", "googledwd-f0ebCm3b")
+        self.google_workspace_connector = os.environ.get("GOOGLE_WORKSPACE_CONNECTOR", "googledwd")
 
         # HR admin whose identity this agent runs on behalf of. Used only as a
         # label in logs/state.
@@ -217,10 +216,10 @@ class Config:
     def get_connector_users(self) -> List[tuple]:
         """
         List of (connector name, identifier) pairs, for the Step 0
-        auth-check loop. Google Workspace is included too when configured
-        (it's harmless to attempt the check; run_flow.py treats a
-        failed/absent result for this one connector as a warning, not a
-        fatal error -- see main()).
+        auth-check loop. Google Workspace is included only when
+        GOOGLE_WORKSPACE_USER is set, and it is optional: run_flow.py stops
+        when Deel, Notion or Slack isn't ACTIVE, but not for Google
+        Workspace (see main()).
         """
         users = [
             (self.deel_connector, self.deel_user),

@@ -5,14 +5,9 @@ and Slack (via SlackMCP).
 All APIs go through Scalekit's actions.execute_tool(). No direct API imports,
 no token management, no credential storage in code.
 
-Tool names and parameter shapes below are verified LIVE against this
-workspace's Scalekit environment (env_20324953475777334) at build time --
-not guessed. None of the four connectors had a connected account in this
-workspace as of this build (search_connectors reported setup: not_configured
-for PAGERDUTY, JIRA, CONFLUENCE, and SLACKMCP), but their tool catalogs are
-fully discoverable and their input schemas fully inspectable via Scalekit's
-tool catalog search even with zero connected accounts -- the same technique
-used for GONG in the competitive-intelligence-briefing-agent sibling repo.
+Tool names and parameter shapes below match each connector's page on
+docs.scalekit.com (https://docs.scalekit.com/agentkit/connectors/<name>/ for
+pagerduty, jira, confluence and slackmcp).
 
   - pagerduty_incident_create(title=, service_id=, from_email=, urgency=,
         incident_key=, body_details=, escalation_policy_id=, priority_id=)
@@ -70,11 +65,10 @@ used for GONG in the competitive-intelligence-briefing-agent sibling repo.
       often-unauthorized plain SLACK connector). Passing a user ID as
       channel_id opens/posts to that user's DM channel; a channel ID posts
       to that channel.
-  - slackmcp_slack_search_channels(query=)
-      Verified live in a sibling repo: returns structured JSON (not the
-      markdown-text shape slackmcp_slack_search_users returns), with a
-      "channels" list of {id, name, ...} -- used to resolve a bare channel
-      name from SLACK_CHANNEL to the channel ID slack_send_message needs.
+  - slackmcp_slack_search_channels(natural_language_query=, keywords=[...])
+      Used to resolve a bare channel name from SLACK_CHANNEL to the channel
+      ID slack_send_message needs (see resolve_channel_id for the response
+      shape).
 
 All PagerDuty/Jira/Confluence tools are plain REST (OAuth), unlike Slack's
 MCP envelope. See _unwrap_mcp_envelope below for why only Slack responses
@@ -85,6 +79,8 @@ import json
 import logging
 import re
 from typing import Any, Dict, List, Optional
+
+from scalekit.common.exceptions import ScalekitNotFoundException
 
 logger = logging.getLogger(__name__)
 
@@ -152,11 +148,10 @@ class Connector:
           - The connection exists but isn't ACTIVE (EXPIRED, PENDING_AUTH,
             INACTIVE, ...): logged with the real status and an authorization
             link when available.
-          - The connection doesn't exist at all (RESOURCE_NOT_FOUND): logged
-            as "not configured" rather than a generic error, since that's a
-            distinct and expected state for a not-yet-set-up connector.
-        Never raises -- a connector being down is reported, not fatal, for
-        the Step 0 auth check as a whole.
+          - The connection doesn't exist at all (ScalekitNotFoundException):
+            logged as one line naming the Connection Name to add.
+        Never raises, and every failure is logged on one line, so Step 0 can
+        check every connector before the run stops.
         """
         try:
             resp = self.actions.get_or_create_connected_account(
@@ -164,14 +159,20 @@ class Connector:
                 identifier=self.identifier,
             )
             status = resp.connected_account.status
+        except ScalekitNotFoundException:
+            logger.error(
+                f"Connection '{self.connector_name}' not found. In the Scalekit dashboard, go to "
+                "AgentKit → Connections and add it with exactly that Connection Name."
+            )
+            return False
         except Exception as e:
             if _is_not_found_error(e):
-                logger.warning(
-                    f"{self.connector_name} ({self.identifier}) -- NOT CONFIGURED "
-                    f"(no connection exists in this Scalekit workspace yet)"
+                logger.error(
+                    f"Connection '{self.connector_name}' not found. In the Scalekit dashboard, go to "
+                    "AgentKit → Connections and add it with exactly that Connection Name."
                 )
             else:
-                logger.error(f"Failed to check {self.connector_name} auth: {e}")
+                logger.error(f"Failed to check {self.connector_name} auth: {_one_line(e)}")
             return False
 
         if status != "ACTIVE":
@@ -182,8 +183,8 @@ class Connector:
                     identifier=self.identifier,
                 ).link
                 logger.warning(f"Authorize here: {link}")
-            except Exception:
-                logger.warning("Check the Scalekit dashboard to authorize this connector")
+            except Exception as e:
+                logger.error(f"Could not get an authorization link for {self.connector_name}: {_one_line(e)}")
             return False
 
         logger.info(f"[OK] {self.connector_name} ({self.identifier}) -- ACTIVE")
@@ -213,6 +214,12 @@ class Connector:
             raise ConnectorError(f"{tool_name} failed: {e}") from e
 
 
+def _one_line(e: Exception) -> str:
+    """An exception's message on one line (the SDK's errors can span several)."""
+    lines = [l.strip() for l in str(e).splitlines() if l.strip()]
+    return lines[0] if lines else type(e).__name__
+
+
 def _is_not_found_error(e: Exception) -> bool:
     """True if this exception is Scalekit's RESOURCE_NOT_FOUND (connector never configured)."""
     text = str(e)
@@ -225,7 +232,7 @@ class PagerDutyConnector(Connector):
     a follow-up note once the tracking ticket exists.
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "PAGERDUTY"):
+    def __init__(self, actions, identifier: str, connector_name: str = "pagerduty"):
         super().__init__(actions, connector_name, identifier)
 
     def resolve_service_id(self, service_id: str, service_name: str) -> str:
@@ -291,7 +298,7 @@ class PagerDutyConnector(Connector):
 class JiraConnector(Connector):
     """Jira operations -- create the incident tracking ticket."""
 
-    def __init__(self, actions, identifier: str, connector_name: str = "JIRA"):
+    def __init__(self, actions, identifier: str, connector_name: str = "jira"):
         super().__init__(actions, connector_name, identifier)
 
     def create_issue(
@@ -323,7 +330,7 @@ class JiraConnector(Connector):
 class ConfluenceConnector(Connector):
     """Confluence operations -- create the postmortem doc."""
 
-    def __init__(self, actions, identifier: str, connector_name: str = "CONFLUENCE"):
+    def __init__(self, actions, identifier: str, connector_name: str = "confluence"):
         super().__init__(actions, connector_name, identifier)
 
     def create_page(
@@ -380,7 +387,7 @@ class SlackConnector(Connector):
     to an ID and post the on-call notification.
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "SLACKMCP"):
+    def __init__(self, actions, identifier: str, connector_name: str = "slackmcp"):
         super().__init__(actions, connector_name, identifier)
 
     def resolve_channel_id(self, channel_name_or_id: str) -> Optional[str]:
@@ -392,8 +399,9 @@ class SlackConnector(Connector):
         notification in that case; posting to on-call is not optional the
         way a single rep's DM is in a digest-style agent.
 
-        Verified live against this workspace: slackmcp_slack_search_channels
-        returns a "results" field containing a markdown TEXT block (headed
+        slackmcp_slack_search_channels takes natural_language_query and
+        keywords (docs.scalekit.com/agentkit/connectors/slackmcp/) and was
+        seen live to return a "results" field containing a markdown TEXT block (headed
         "# Search Results for: <query>"), not structured JSON with a
         "channels" array -- the same markdown-search-result shape
         slackmcp_slack_search_users returns in the sibling repos. Parsed
@@ -405,7 +413,12 @@ class SlackConnector(Connector):
         if channel_name_or_id[0] in ("C", "G") and channel_name_or_id.isalnum() and len(channel_name_or_id) >= 9:
             return channel_name_or_id
 
-        data = self.execute_tool("slackmcp_slack_search_channels", query=channel_name_or_id) or {}
+        name = channel_name_or_id.strip().lstrip("#")
+        data = self.execute_tool(
+            "slackmcp_slack_search_channels",
+            natural_language_query=f"channel named {name}",
+            keywords=[name],
+        ) or {}
         results_text = data.get("results", "") if isinstance(data, dict) else ""
         return _extract_channel_id_matching(results_text, channel_name_or_id)
 

@@ -169,17 +169,15 @@ Copy `.env.example` to `.env` and fill in the values below.
 | `SLACK_DIGEST_CHANNEL_ID` | Slack channel ID for the daily digest (starts with `C`, e.g. `C1234567890`) |
 | `LINEAR_TEAM_ID` | Default Linear team ID for new issues |
 
-### Connection names (recommended)
+### Connection Names (optional)
 
-Set these to pin each tool call to a specific connector. Without them, Scalekit resolves by identifier alone — which fails if the same identifier has multiple connections for the same service.
+Each tool call passes the Connection Name, the name you gave the connection in the Scalekit dashboard → AgentKit → Connections. Set these only if you named a connection differently.
 
-| Variable | Description |
-|----------|-------------|
-| `GITHUB_CONNECTION_NAME` | Connector name for GitHub, e.g. `github-g0DJbhbx` |
-| `LINEAR_CONNECTION_NAME` | Connector name for Linear, e.g. `linear-wuvcVfMm` |
-| `SLACK_CONNECTION_NAME` | Connector name for Slack, e.g. `slack-sKfekCVz` |
-
-> Find your connector names in Scalekit dashboard → Connected Accounts → the **connector** column.
+| Variable | Default |
+|----------|---------|
+| `GITHUB_CONNECTION_NAME` | `github` |
+| `LINEAR_CONNECTION_NAME` | `linear` |
+| `SLACK_CONNECTION_NAME` | `slack` |
 
 ### Optional
 
@@ -223,7 +221,7 @@ Logs are written to both the console (with color) and `logs/poller.log` (plain t
 → The state file `state/pr_linear_links.json` may have been deleted or corrupted. Check its contents and restore any missing entries, or accept that one extra issue may have been created.
 
 **`multiple connected accounts found for identifier`**  
-→ Your identifier matches more than one connected account in Scalekit for that service. Set `GITHUB_CONNECTION_NAME`, `LINEAR_CONNECTION_NAME`, and `SLACK_CONNECTION_NAME` in `.env` to pin each call to the exact connector. Find the connector name in Scalekit dashboard → Connected Accounts → connector column.
+→ Your identifier matches more than one connected account in Scalekit for that service. Set `GITHUB_CONNECTION_NAME`, `LINEAR_CONNECTION_NAME`, and `SLACK_CONNECTION_NAME` in `.env` to the Connection Names shown in the Scalekit dashboard → AgentKit → Connections.
 
 **`AUTH EXPIRED — re-authorize here: https://...`**  
 → The agent auto-detects expired tokens and prints a re-authorization link directly in the logs. Click it, complete the OAuth flow, and the next poll cycle will work automatically.

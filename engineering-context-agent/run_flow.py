@@ -26,6 +26,7 @@ import sys
 from datetime import datetime, timezone
 
 import scalekit.client
+from scalekit.common.exceptions import ScalekitNotFoundException
 
 import settings
 
@@ -178,25 +179,68 @@ ENGINEERS = _load_engineers()
 
 
 # ── Auth helpers ───────────────────────────────────────────────────────────────
-def ensure_authorized(connector: str, identifier: str) -> None:
+def _one_line(err: Exception) -> str:
+    """First non-empty line of an error, so an auth failure logs on one line."""
+    text = str(err)
+    return next((l.strip() for l in text.splitlines() if l.strip()), err.__class__.__name__)[:160]
+
+
+def _account_status(connector: str, identifier: str) -> str | None:
+    """The connected account's status, or None after logging why it couldn't be read."""
+    try:
+        resp = connect.get_or_create_connected_account(
+            connection_name=connector, identifier=identifier
+        )
+        return resp.connected_account.status
+    except ScalekitNotFoundException:
+        log.error(
+            "%s  Connection '%s' not found. In the Scalekit dashboard, go to "
+            "AgentKit → Connections and add it with exactly that Connection Name.",
+            ICONS["error"], connector,
+        )
+    except Exception as e:
+        log.error("%s  [%s] Auth check failed for %s: %s", ICONS["error"], connector, identifier, _one_line(e))
+    return None
+
+
+def ensure_authorized(connector: str, identifier: str) -> bool:
     """
-    Check connector status for this engineer.
-    If not yet authorized, print a magic link and wait for confirmation.
+    Check connector status for this engineer. Returns True if ACTIVE.
+
+    If the account isn't ACTIVE, print an authorization link. With a terminal,
+    wait for Enter and check again; without one (a coding agent, cron), return
+    False so the run stops after every connector has been checked.
 
     Each engineer authenticates directly with each provider — their token
     is stored in Scalekit's vault, never in this process.
     """
-    resp = connect.get_or_create_connected_account(
-        connection_name=connector, identifier=identifier
-    )
-    if resp.connected_account.status != "ACTIVE":
+    status = _account_status(connector, identifier)
+    if status is None:
+        return False
+    if status == "ACTIVE":
+        log.info("%s  %s (%s) — ACTIVE", ICONS["done"], connector, identifier)
+        return True
+
+    try:
         link = connect.get_authorization_link(
             connection_name=connector, identifier=identifier
         ).link
-        log.warning("%s  [%s] Not authorized for %s. Open:\n    %s\n", ICONS["warn"], connector, identifier, link)
-        input("  Press Enter after authorizing in the browser...")
-    else:
+    except Exception as e:
+        log.error("%s  [%s] %s for %s; could not get an authorization link: %s",
+                  ICONS["error"], connector, status, identifier, _one_line(e))
+        return False
+    log.warning("%s  [%s] %s for %s. Authorize here: %s", ICONS["warn"], connector, status, identifier, link)
+
+    if not sys.stdin.isatty():
+        return False
+    input("  Press Enter after authorizing in the browser...")
+    status = _account_status(connector, identifier)
+    if status == "ACTIVE":
         log.info("%s  %s (%s) — ACTIVE", ICONS["done"], connector, identifier)
+        return True
+    if status is not None:
+        log.error("%s  [%s] Still %s for %s.", ICONS["error"], connector, status, identifier)
+    return False
 
 
 # ── Tool execution ─────────────────────────────────────────────────────────────
@@ -285,15 +329,24 @@ def fetch_gitlab_mrs_and_pipelines(eng: dict) -> list[dict]:
     if not project_path:
         return []
 
-    # Fetch open MRs assigned to this engineer
-    mr_params: dict = {"id": project_path, "state": "opened"}
-    if gitlab_uid:
-        mr_params["assignee_id"] = gitlab_uid
-
-    raw = tool(GITLAB_CONNECTOR, "gitlab_merge_requests_list", identifier, **mr_params)
+    # Fetch open MRs, newest first. gitlab_merge_requests_list has no assignee
+    # filter, so MRs assigned to this engineer are kept below, on this page of
+    # the 100 most recently updated.
+    raw = tool(
+        GITLAB_CONNECTOR, "gitlab_merge_requests_list", identifier,
+        id=project_path, state="opened", order_by="updated_at", sort="desc", per_page=100,
+    )
     mrs = raw.get("merge_requests") or raw.get("data") or raw.get("items") or []
     if isinstance(mrs, dict):
         mrs = list(mrs.values())
+    if gitlab_uid:
+        uid = str(gitlab_uid)
+
+        def _assigned(mr: dict) -> bool:
+            people = list(mr.get("assignees") or []) + [mr.get("assignee") or {}]
+            return any(str(p.get("id", "")) == uid for p in people if isinstance(p, dict))
+
+        mrs = [mr for mr in mrs if _assigned(mr)]
 
     enriched: list[dict] = []
     for mr in mrs:
@@ -309,7 +362,7 @@ def fetch_gitlab_mrs_and_pipelines(eng: dict) -> list[dict]:
             p_raw = tool(
                 GITLAB_CONNECTOR, "gitlab_pipelines_list",
                 identifier,
-                id=project_id,
+                id=str(project_id),
                 ref=source_branch,
                 per_page=1,
             )
@@ -489,7 +542,7 @@ def post_digest_to_slack(eng: dict, digest: str) -> bool:
         result = connect.execute_tool(
             tool_name="slack_send_message",
             identifier=identifier,
-            tool_input={"channel": slack_user_id, "text": digest, "mrkdwn": True},
+            tool_input={"channel": slack_user_id, "text": digest},
             connection_name=SLACK_CONNECTOR,
         )
         ts = (result.data or {}).get("timestamp") or (result.data or {}).get("ts") or ""
@@ -532,18 +585,26 @@ def main() -> int:
     log.info("%s  Engineering Context Agent — %s", ICONS["run"], today_label)
     log.info("   Engineers: %d", len(ENGINEERS))
 
+    # ── Step 0: Auth check, every engineer and connector before any tool call ──
+    log.info("  Step 0: Checking connector auth")
+    not_ready: list[str] = []
+    for eng in ENGINEERS:
+        for connector in ALL_CONNECTORS:
+            if not ensure_authorized(connector, eng["id"]):
+                not_ready.append(f"{connector} ({eng['id']})")
+    if not_ready:
+        log.error(
+            "%s  Not every connector is ACTIVE: %s. Authorize each one above, then run again.",
+            ICONS["error"], ", ".join(not_ready),
+        )
+        return 1
+
     empty_connector_results: list[str] = []
 
     for eng in ENGINEERS:
         eng_name = eng.get("name", eng.get("id", "?"))
-        eng_id   = eng["id"]
         log.info("%s", "─" * 60)
-        log.info("  Engineer: %s  (id=%s)", eng_name, eng_id)
-
-        # ── Step 0: Auth check ───────────────────────────────────────────────────
-        log.info("  Step 0: Checking connector auth")
-        for connector in ALL_CONNECTORS:
-            ensure_authorized(connector, eng_id)
+        log.info("  Engineer: %s  (id=%s)", eng_name, eng["id"])
 
         # ── Step 1: GitHub PRs ───────────────────────────────────────────────────
         log.info("  Step 1: Fetching GitHub PRs")

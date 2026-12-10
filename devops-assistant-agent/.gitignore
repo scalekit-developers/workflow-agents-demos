@@ -10,8 +10,9 @@ __pycache__/
 .DS_Store
 .vscode/
 
-# State
+# State and logs written by the run
 state/*.json
+logs/
 
 # Setup files from the README agent prompt
 .agents/
