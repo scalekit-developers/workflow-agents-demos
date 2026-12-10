@@ -290,12 +290,11 @@ def fetch_prospects() -> list[dict]:
     log.info("%s  Calling apollo_search_contacts (titles=%s, industries=%s, per_page=%d)",
              ICONS["search"], settings.ICP_TITLES, settings.ICP_INDUSTRIES, per_page)
     try:
-        # Apollo's backend expects arrays for title and industry even though
-        # the tool schema declares them as strings.
+        # The tool takes title and industry as strings (docs.scalekit.com).
         data = execute_tool(
             "apollo", "apollo_search_contacts",
-            title=settings.ICP_TITLES,
-            industry=settings.ICP_INDUSTRIES,
+            title=title_str,
+            industry=industry_str,
             per_page=per_page,
         )
     except RuntimeError as exc:
