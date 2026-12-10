@@ -40,6 +40,20 @@ def _init():
     return settings, logger, sk.actions
 
 
+def authorize_all(connect, settings, logger) -> bool:
+    """Step 0: check every connector before stopping, so one run prints every step needed."""
+    logger.info("Step 0: Checking connector authorization")
+    authorized = [
+        ensure_authorized(connect, settings.GONG_CONNECTOR, settings.GONG_USER),
+        ensure_authorized(connect, settings.ATTIO_CONNECTOR, settings.ATTIO_USER),
+        ensure_authorized(connect, settings.SLACK_CONNECTOR, settings.SLACK_USER),
+    ]
+    if not all(authorized):
+        logger.error("Authorize the connectors above, then run again")
+        return False
+    return True
+
+
 def main() -> int:
     """Run the full pipeline."""
     try:
@@ -51,15 +65,7 @@ def main() -> int:
 
     try:
         # Step 0: Auth check
-        logger.info("Step 0: Checking connector authorization")
-        if not ensure_authorized(connect, settings.GONG_CONNECTOR, settings.GONG_USER):
-            logger.error("Gong connector not authorized")
-            return 1
-        if not ensure_authorized(connect, settings.ATTIO_CONNECTOR, settings.ATTIO_USER):
-            logger.error("Attio connector not authorized")
-            return 1
-        if not ensure_authorized(connect, settings.SLACK_CONNECTOR, settings.SLACK_USER):
-            logger.error("Slack connector not authorized")
+        if not authorize_all(connect, settings, logger):
             return 1
 
         # Step 1: Fetch calls from Gong

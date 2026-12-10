@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 
 from settings import get_settings
 from logging_config import setup_logging
-from run_flow import main as run_pipeline
+from run_flow import _init, authorize_all, main as run_pipeline
 
 logger = None
 
@@ -104,7 +104,15 @@ def main():
         logger.info("Running once (--once flag set)...")
         return job_wrapper()
 
-    # Schedule mode
+    # Schedule mode: authorize every connector first, so the loop never runs unauthorized
+    try:
+        _, _, connect = _init()
+    except Exception as e:
+        logger.error(f"Could not start the Scalekit client: {e}")
+        return 1
+    if not authorize_all(connect, settings, logger):
+        return 1
+
     interval_readable = format_interval(args.interval)
     logger.info(f"Scheduling pipeline to run every {interval_readable}")
     logger.info(f"Interval: {args.interval} seconds")

@@ -29,7 +29,7 @@ No email is ever sent automatically. SDRs review and send from Gmail drafts.
 ```mermaid
 flowchart TD
     A([run_flow.py]) --> B[Step 0\nConnector auth check]
-    B --> C[Step 1\napollo_search_contacts\napollo_enrich_contact]
+    B --> C[Step 1\napollo_search_contacts\napollo_get_person]
     C --> D[ICP scoring\n0-100 per prospect]
     D --> E[Step 2\nLLM or template\nemail draft]
     E --> F[Gmail REST API\ncreate draft]

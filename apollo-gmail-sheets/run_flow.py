@@ -205,10 +205,10 @@ def ensure_authorized(connector: str) -> None:
 
     except ScalekitNotFoundException:
         log.error(
-            "%s  %s — connector '%s' not found in Scalekit.\n"
-            "       Go to app.scalekit.com → AgentKit → Connections and add it,\n"
-            "       then set %s_CONNECTION_NAME in .env to the exact connector name.",
-            ICONS["error"], connector, connection_name, connector.upper()
+            "%s  Connection '%s' not found. In the Scalekit dashboard, go to "
+            "AgentKit → Connections and add it with exactly that Connection Name "
+            "(or set %s_CONNECTION_NAME in .env to yours).",
+            ICONS["error"], connection_name, connector.upper()
         )
         _unavailable.add(connector)
 
@@ -290,12 +290,11 @@ def fetch_prospects() -> list[dict]:
     log.info("%s  Calling apollo_search_contacts (titles=%s, industries=%s, per_page=%d)",
              ICONS["search"], settings.ICP_TITLES, settings.ICP_INDUSTRIES, per_page)
     try:
-        # Apollo's backend expects arrays for title and industry even though
-        # the tool schema declares them as strings.
+        # The tool takes title and industry as strings (docs.scalekit.com).
         data = execute_tool(
             "apollo", "apollo_search_contacts",
-            title=settings.ICP_TITLES,
-            industry=settings.ICP_INDUSTRIES,
+            title=title_str,
+            industry=industry_str,
             per_page=per_page,
         )
     except RuntimeError as exc:
@@ -325,7 +324,9 @@ def fetch_prospects() -> list[dict]:
         if person_id and not (p.get("email") and p.get("title") and p.get("name")):
             log.debug("Enriching prospect id=%s name=%s", person_id, p.get("name", "?"))
             try:
-                enriched = execute_tool("apollo", "apollo_enrich_contact", id=person_id)
+                # apollo_enrich_contact matches on email or name + company, not an ID;
+                # apollo_get_person looks a person up by Apollo ID.
+                enriched = execute_tool("apollo", "apollo_get_person", person_id=person_id)
                 obj = enriched.get("person") or enriched.get("contact") or {}
                 for k, v in obj.items():
                     if v and not p.get(k):
@@ -537,10 +538,8 @@ def main() -> None:
     if missing_critical:
         for c in missing_critical:
             log.error(
-                "%s  %s is unavailable — cannot continue.\n"
-                "       Add connector '%s' in Scalekit → AgentKit → Connections,\n"
-                "       authorize it, then set %s_CONNECTION_NAME in .env.",
-                ICONS["error"], c, CONNECTORS[c][1], c.upper()
+                "%s  %s is unavailable — cannot continue. Authorize it as above, then run again.",
+                ICONS["error"], c
             )
         sys.exit(1)
 
