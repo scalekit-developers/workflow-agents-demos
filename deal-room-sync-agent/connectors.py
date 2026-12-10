@@ -133,15 +133,12 @@ class SalesforceConnector(Connector):
     """
     Salesforce API operations -- opportunity context via SOQL.
 
-    connector_name must match the exact connection name shown in the Scalekit
-    dashboard (e.g. "salesforce-1"), not the generic "SALESFORCE" provider
-    label -- Scalekit auto-suffixes connection names per workspace, and
-    check_auth()'s get_or_create_connected_account call needs the exact name.
-    Verified live: calling with the bare provider label 404s
-    ("connection not found for the given key").
+    connector_name must match the Connection Name given to the connection in
+    the Scalekit dashboard (default "salesforce"); a name with no such
+    connection fails with "connection not found for the given key".
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "salesforce-1"):
+    def __init__(self, actions, identifier: str, connector_name: str = "salesforce"):
         super().__init__(actions, connector_name, identifier)
 
     def run_soql(self, soql_query: str) -> List[Dict]:
@@ -239,8 +236,8 @@ class GoogleDriveConnector(Connector):
     """
     Google Drive API operations -- the deal room doc.
 
-    connector_name must match the exact connection name shown in the Scalekit
-    dashboard (e.g. "googledrive-9WdQ8yGN"), same caveat as SalesforceConnector.
+    connector_name must match the Connection Name given to the connection in
+    the Scalekit dashboard (default "googledrive").
 
     Known API gap (verified live, not assumed): GOOGLEDRIVE has no tool that
     reads or writes a Google Doc's actual body text. googledrive_export_file
