@@ -325,7 +325,9 @@ def fetch_prospects() -> list[dict]:
         if person_id and not (p.get("email") and p.get("title") and p.get("name")):
             log.debug("Enriching prospect id=%s name=%s", person_id, p.get("name", "?"))
             try:
-                enriched = execute_tool("apollo", "apollo_enrich_contact", id=person_id)
+                # apollo_enrich_contact matches on email or name + company, not an ID;
+                # apollo_get_person looks a person up by Apollo ID.
+                enriched = execute_tool("apollo", "apollo_get_person", person_id=person_id)
                 obj = enriched.get("person") or enriched.get("contact") or {}
                 for k, v in obj.items():
                     if v and not p.get(k):
