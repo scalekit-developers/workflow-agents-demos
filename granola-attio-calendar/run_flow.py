@@ -264,7 +264,7 @@ def get_upcoming_external_meetings() -> list[dict]:
         page_data = _tool("googlecalendar", "googlecalendar_list_events", **kwargs)
         events_page = page_data.get("events") or page_data.get("items") or []
         all_events.extend(events_page)
-        page_token = page_data.get("nextPageToken")
+        page_token = page_data.get("next_page_token")
         if not page_token or not events_page:
             break
 
