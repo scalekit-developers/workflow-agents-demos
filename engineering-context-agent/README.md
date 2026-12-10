@@ -185,7 +185,7 @@ Output is structured, colorized, and timestamped — every line is `HH:MM:SS | L
 | `SCALEKIT_CLIENT_ID` | Client ID from Scalekit Settings → API Credentials |
 | `SCALEKIT_CLIENT_SECRET` | Client secret from Scalekit Settings → API Credentials |
 | `OPENROUTER_API_KEY` | OpenRouter API key — required, digests are LLM-only, no fallback formatter |
-| `ENGINEER_ID` (or `ENGINEERS`) | Single-engineer ID, or a JSON array for multi-engineer mode |
+| `ENGINEER_IDENTIFIER` (or `ENGINEERS`) | Single-engineer ID, or a JSON array for multi-engineer mode |
 
 ### Single-engineer mode (used when `ENGINEERS` is not set)
 
