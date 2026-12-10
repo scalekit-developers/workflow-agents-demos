@@ -176,7 +176,7 @@ As a cron job (every 15 min on weekdays 9am–6pm):
 16:08:07 | INFO     | ✔  googlecalendar connected for team@infrasity.com
 16:08:07 | INFO     | ✔  granolamcp connected for parv@infrasity.com
 16:08:08 | INFO     | ✔  attio connected for parv@infrasity.com
-16:08:08 | INFO     | ✔  slack-sKfekCVz connected for team@infrasity.com
+16:08:08 | INFO     | ✔  slack connected for team@infrasity.com
 16:08:08 | INFO     | ⌕  Polling every 15 min (Ctrl+C to stop)
 16:08:08 | INFO     | ⌕  Poll cycle: 2026-06-26 16:08:08
 16:08:08 | INFO     | 📅  Checking upcoming calendar events (next 10080 min)...

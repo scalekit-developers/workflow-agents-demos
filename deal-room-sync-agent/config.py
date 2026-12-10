@@ -29,12 +29,10 @@ class Config:
         self.slack_user = os.environ.get("SLACK_USER")
         self.google_drive_user = os.environ.get("GOOGLE_DRIVE_USER")
 
-        # Connector names -- must match the exact connection name shown in the
-        # Scalekit dashboard, which is often auto-suffixed per workspace
-        # (e.g. "salesforce-1", "googledrive-9WdQ8yGN"), not just the generic
-        # provider label. Verified live: "SALESFORCE" and "GOOGLEDRIVE" alone
-        # 404 against get_or_create_connected_account in this workspace.
-        self.salesforce_connector = os.environ.get("SALESFORCE_CONNECTOR", "salesforce-1")
+        # Connection Names -- must match the Connection Name given to each
+        # connection in the Scalekit dashboard. The defaults are the
+        # connectors' own names.
+        self.salesforce_connector = os.environ.get("SALESFORCE_CONNECTOR", "salesforce")
         self.slack_connector = os.environ.get("SLACK_CONNECTOR", "slackmcp")
         self.google_drive_connector = os.environ.get("GOOGLE_DRIVE_CONNECTOR", "googledrive")
 

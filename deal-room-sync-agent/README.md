@@ -101,7 +101,7 @@ In the [Scalekit dashboard](https://scalekit.com), add three connections under A
 
 **Google Drive**: Complete the OAuth flow with access to the file(s) you'll use as deal room docs.
 
-**Copy the exact connection names** shown in your dashboard into `.env`. Scalekit auto-suffixes these per workspace (e.g. `salesforce-1`, `googledrive-9WdQ8yGN`), so the generic provider labels won't work for the Step 0 auth check or for `execute_tool()` calls. See `SALESFORCE_CONNECTOR`, `SLACK_CONNECTOR`, `GOOGLE_DRIVE_CONNECTOR` in Configuration below.
+**Connection Names:** the defaults are `salesforce`, `slackmcp` and `googledrive`. If you named a connection differently in the dashboard, set its name in `.env`: see `SALESFORCE_CONNECTOR`, `SLACK_CONNECTOR`, `GOOGLE_DRIVE_CONNECTOR` in Configuration below.
 
 ### 4. Point the agent at your real data
 
@@ -154,9 +154,9 @@ Environment variables (set in `.env`):
 | `SALESFORCE_USER` | - | Required: identity used to authorize Salesforce |
 | `SLACK_USER` | - | Required: identity used to authorize Slack |
 | `GOOGLE_DRIVE_USER` | - | Required: identity used to authorize Google Drive |
-| `SALESFORCE_CONNECTOR` | `salesforce-1` | Exact connection name from the Scalekit dashboard |
+| `SALESFORCE_CONNECTOR` | `salesforce` | Connection Name from the Scalekit dashboard |
 | `SLACK_CONNECTOR` | `slackmcp` | Exact connection name; must be an MCP-variant Slack connection |
-| `GOOGLE_DRIVE_CONNECTOR` | `googledrive` | Exact connection name (often auto-suffixed) |
+| `GOOGLE_DRIVE_CONNECTOR` | `googledrive` | Connection Name from the Scalekit dashboard |
 | `AE_EMAIL` | - | Required: Account Executive this run is on behalf of |
 | `OPPORTUNITY_ID` | (empty) | Exact Salesforce Opportunity Id; at least one of `OPPORTUNITY_ID` / `OPPORTUNITY_NAME` is required |
 | `OPPORTUNITY_NAME` | (empty) | Substring match, most recently modified hit wins if several match |

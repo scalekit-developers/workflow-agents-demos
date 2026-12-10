@@ -8,7 +8,7 @@ Python agent: reads a Salesforce opportunity and the Slack messages about it, an
 ## Scalekit setup (dashboard → AgentKit → Connections)
 | Connection Name | App | OAuth app and what the account needs |
 |---|---|---|
-| `salesforce-1` (or `SALESFORCE_CONNECTOR`) | Salesforce | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
+| `salesforce` (or `SALESFORCE_CONNECTOR`) | Salesforce | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
 | `slackmcp` (or `SLACK_CONNECTOR`) | Slack MCP | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
 | `googledrive` (or `GOOGLE_DRIVE_CONNECTOR`) | Google Drive | <<FILL: after #76: OAuth app, scopes, plan, provider docs link>> |
 
