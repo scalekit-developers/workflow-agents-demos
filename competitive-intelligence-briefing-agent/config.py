@@ -32,20 +32,12 @@ class Config:
         self.slack_user = os.environ.get("SLACK_USER")
 
         # Connector names -- must match the exact connection name shown in the
-        # Scalekit dashboard, which is often auto-suffixed per workspace
-        # (e.g. "notionmcp-chAb8Lfz"), not just the generic provider label.
-        # Never hardcode a guessed connection name: verify yours via
-        # list_connected_accounts / the dashboard before relying on defaults.
-        #
-        # Verified live against this workspace (env_20324953475777334) at
-        # build time: "notionmcp-chAb8Lfz" and "slackmcp" are both ACTIVE.
-        # GONG has NO connection at all in this workspace (get_or_create_
-        # connected_account returns RESOURCE_NOT_FOUND for "gong"/"GONG"/
-        # "gong-1"/"gongmcp", not merely PENDING_AUTH) -- the default below
-        # is the plain provider label as a placeholder only. See README
-        # Prerequisites for what a real deployment needs to set up first.
-        self.gong_connector = os.environ.get("GONG_CONNECTOR", "GONG")
-        self.notion_connector = os.environ.get("NOTION_CONNECTOR", "notionmcp-chAb8Lfz")
+        # Scalekit dashboard: the name given to each connection. The defaults are
+        # the connectors' own names, as on docs.scalekit.com.
+        # Step 0 prints "Connection '<name>' not found" for a name with no
+        # connection, such as Gong before it's set up (see README Prerequisites).
+        self.gong_connector = os.environ.get("GONG_CONNECTOR", "gong")
+        self.notion_connector = os.environ.get("NOTION_CONNECTOR", "notionmcp")
         self.slack_connector = os.environ.get("SLACK_CONNECTOR", "slackmcp")
 
         # The PMM this cycle runs on behalf of -- used as a label in logs and
