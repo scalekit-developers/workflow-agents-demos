@@ -78,11 +78,11 @@ graph TB
 - **A PagerDuty account with a PagerDuty connection set up in your Scalekit dashboard.** To connect:
   1. In the Scalekit dashboard, add a PagerDuty connection under AgentKit > Connections.
   2. Complete PagerDuty's OAuth flow.
-  3. Copy the exact connection name Scalekit shows you into `PAGERDUTY_CONNECTOR` in `.env`.
+  3. Name the connection `pagerduty` (or set `PAGERDUTY_CONNECTOR` in `.env` to the name you gave it).
   4. Note the exact service name (or ID) you want incidents created against -- set `PAGERDUTY_SERVICE_NAME` or `PAGERDUTY_SERVICE_ID`.
-- **A Jira account with a Jira connection set up in your Scalekit dashboard.** Scalekit's catalog has three separate Jira-related connectors (`JIRA`, `JIRASERVICEMANAGEMENT`, `ATLASSIANMCP`) -- this agent uses the plain `JIRA` REST connector. Copy the exact connection name into `JIRA_CONNECTOR`. Set `JIRA_PROJECT_KEY` to the project incidents should be filed under, and confirm `JIRA_ISSUE_TYPE` is a valid issue type name for that specific project -- issue type names vary per project, so check with `jira_issue_create_meta_issue_types_list` rather than assuming "Bug" exists everywhere.
-- **A Confluence account with a Confluence connection set up in your Scalekit dashboard.** Uses the plain `CONFLUENCE` REST connector (not `ATLASSIANMCP`). Set `CONFLUENCE_SPACE_ID` to the numeric space ID postmortems should be created under -- not the space key (e.g. `SD`) and not your site's cloud ID (a UUID); Confluence's API rejects both with `"Provided value {...} for 'id' is not the correct type. Expected type is long"`. To find the numeric ID: open the space in your browser (its URL looks like `https://yoursite.atlassian.net/wiki/spaces/<KEY>/overview?homepageId=<PAGE_ID>`), then call `confluence_page_get(id=<PAGE_ID>)` -- the response's `spaceId` field is what `confluence_page_create` needs.
-- **A Slack workspace with an MCP-variant Slack connection (`SLACKMCP`).** Complete the OAuth flow with `chat:write` scope. Set `SLACK_CHANNEL` to the on-call channel's name or ID.
+- **A Jira account with a Jira connection set up in your Scalekit dashboard.** Scalekit's catalog has three separate Jira-related connectors (`JIRA`, `JIRASERVICEMANAGEMENT`, `ATLASSIANMCP`) -- this agent uses the plain `JIRA` REST connector. Name the connection `jira` (or set `JIRA_CONNECTOR` to the name you gave it). Set `JIRA_PROJECT_KEY` to the project incidents should be filed under, and confirm `JIRA_ISSUE_TYPE` is a valid issue type name for that specific project -- issue type names vary per project, so check with `jira_issue_create_meta_issue_types_list` rather than assuming "Bug" exists everywhere.
+- **A Confluence account with a Confluence connection set up in your Scalekit dashboard.** Uses the plain `CONFLUENCE` REST connector (not `ATLASSIANMCP`); name the connection `confluence` (or set `CONFLUENCE_CONNECTOR`). Set `CONFLUENCE_SPACE_ID` to the numeric space ID postmortems should be created under -- not the space key (e.g. `SD`) and not your site's cloud ID (a UUID); Confluence's API rejects both with `"Provided value {...} for 'id' is not the correct type. Expected type is long"`. To find the numeric ID: open the space in your browser (its URL looks like `https://yoursite.atlassian.net/wiki/spaces/<KEY>/overview?homepageId=<PAGE_ID>`), then call `confluence_page_get(id=<PAGE_ID>)` -- the response's `spaceId` field is what `confluence_page_create` needs.
+- **A Slack workspace with an MCP-variant Slack connection (Slack MCP).** Name it `slackmcp` (or set `SLACK_CONNECTOR`). Complete the OAuth flow with `chat:write` scope. Set `SLACK_CHANNEL` to the on-call channel's name or ID.
 
 ## Connector Notes
 
@@ -126,7 +126,7 @@ Fill in your credentials. See `.env.example` for all available options.
 
 In the [Scalekit dashboard](https://scalekit.com), add four connections under AgentKit > Connections: **PagerDuty**, **Jira** (the plain REST connector, not JiraServiceManagement or AtlassianMCP), **Confluence** (the plain REST connector, not AtlassianMCP), and an MCP-variant **Slack** connection.
 
-**Copy the exact connection names** shown in your dashboard into `.env`. Scalekit auto-suffixes these per workspace (e.g. `slackmcp-xY12ab`), so the generic provider labels won't work for the Step 0 auth check or for disambiguating `execute_tool()` calls when one identifier has multiple connections of the same provider type.
+**Connection Names:** name the connections `pagerduty`, `jira`, `confluence` and `slackmcp`, the connectors' own names on docs.scalekit.com. If you name one differently, set its `*_CONNECTOR` variable in `.env` to that name: the Step 0 auth check and every `execute_tool()` call use it.
 
 ### 4. Point the agent at your real data
 
@@ -185,10 +185,10 @@ Environment variables (set in `.env`):
 | `JIRA_USER` | - | Required: identity used to authorize Jira |
 | `CONFLUENCE_USER` | - | Required: identity used to authorize Confluence |
 | `SLACK_USER` | - | Required: identity used to authorize Slack |
-| `PAGERDUTY_CONNECTOR` | `PAGERDUTY` | Exact connection name from the Scalekit dashboard |
-| `JIRA_CONNECTOR` | `JIRA` | Exact connection name; must be the plain Jira REST connector |
-| `CONFLUENCE_CONNECTOR` | `CONFLUENCE` | Exact connection name; must be the plain Confluence REST connector |
-| `SLACK_CONNECTOR` | `SLACKMCP` | Exact connection name; must be an MCP-variant Slack connection |
+| `PAGERDUTY_CONNECTOR` | `pagerduty` | Connection Name from the Scalekit dashboard |
+| `JIRA_CONNECTOR` | `jira` | Connection Name; must be the plain Jira REST connector |
+| `CONFLUENCE_CONNECTOR` | `confluence` | Connection Name; must be the plain Confluence REST connector |
+| `SLACK_CONNECTOR` | `slackmcp` | Connection Name; must be an MCP-variant Slack connection |
 | `ONCALL_EMAIL` | - | Required: on-call engineer this run is on behalf of |
 | `PAGERDUTY_SERVICE_ID` | (empty) | PagerDuty service ID; takes priority over `PAGERDUTY_SERVICE_NAME` if both are set |
 | `PAGERDUTY_SERVICE_NAME` | (empty) | PagerDuty service name to resolve to an ID at startup; one of `PAGERDUTY_SERVICE_ID`/`PAGERDUTY_SERVICE_NAME` is required |

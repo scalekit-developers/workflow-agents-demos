@@ -6,3 +6,8 @@ state/
 logs/
 *.log
 .DS_Store
+
+# Setup files from the README agent prompt
+.venv/
+.agents/
+skills-lock.json

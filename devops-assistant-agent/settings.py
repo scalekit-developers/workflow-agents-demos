@@ -20,12 +20,11 @@ class Settings:
     LINEAR_IDENTIFIER: str = os.getenv("LINEAR_IDENTIFIER", "")
     SLACK_IDENTIFIER: str = os.getenv("SLACK_IDENTIFIER", "")
 
-    # Scalekit connection names — pin to a specific connector so the right
-    # credential is used when multiple accounts share the same identifier.
-    # Find yours: Scalekit dashboard → Connected Accounts → connector column.
-    GITHUB_CONNECTION_NAME: str = os.getenv("GITHUB_CONNECTION_NAME", "")
-    LINEAR_CONNECTION_NAME: str = os.getenv("LINEAR_CONNECTION_NAME", "")
-    SLACK_CONNECTION_NAME: str = os.getenv("SLACK_CONNECTION_NAME", "")
+    # Connection Names: the names you gave each connection in the Scalekit
+    # dashboard → AgentKit → Connections. Every tool call passes its name.
+    GITHUB_CONNECTION_NAME: str = os.getenv("GITHUB_CONNECTION_NAME", "github")
+    LINEAR_CONNECTION_NAME: str = os.getenv("LINEAR_CONNECTION_NAME", "linear")
+    SLACK_CONNECTION_NAME: str = os.getenv("SLACK_CONNECTION_NAME", "slack")
 
     GITHUB_REPO_OWNER: str = os.getenv("GITHUB_REPO_OWNER", "")
     GITHUB_REPO_NAME: str = os.getenv("GITHUB_REPO_NAME", "")

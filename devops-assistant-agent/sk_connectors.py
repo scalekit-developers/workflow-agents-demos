@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from scalekit import ScalekitClient
+from scalekit.common.exceptions import ScalekitNotFoundException
 from scalekit.core import ScalekitException
 
 from settings import Settings
@@ -63,6 +64,44 @@ class ScalekitConnector:
         """Record a PR+label -> Linear issue mapping and persist it to disk."""
         self._pr_links[key] = {"linear_issue_id": linear_issue_id, "label": label, "ts": time.time()}
         self.save_links()
+
+    def check_auth(self, connection_name: str, identifier: str) -> bool:
+        """Return True when the connected account is ACTIVE. Otherwise log one
+        line naming the connection, plus the authorization link on the next line."""
+        try:
+            resp = self.client.actions.get_or_create_connected_account(
+                connection_name=connection_name,
+                identifier=identifier,
+            )
+            status = resp.connected_account.status
+        except ScalekitNotFoundException:
+            log.error(
+                "Connection '%s' not found. In the Scalekit dashboard, go to "
+                "AgentKit → Connections and add it with exactly that Connection Name.",
+                connection_name,
+            )
+            return False
+        except Exception as e:
+            log.error("Could not check connection '%s': %s", connection_name, " ".join(str(e).split()))
+            return False
+
+        if status == "ACTIVE":
+            log.info("[OK] %s (%s) -- ACTIVE", connection_name, _mask(identifier))
+            return True
+
+        log.warning("%s (%s) -- %s", connection_name, _mask(identifier), status)
+        try:
+            link = self.client.actions.get_authorization_link(
+                connection_name=connection_name,
+                identifier=identifier,
+            ).link
+            log.warning("Authorize here: %s", link)
+        except Exception as e:
+            log.error(
+                "Could not get an authorization link for '%s': %s",
+                connection_name, " ".join(str(e).split()),
+            )
+        return False
 
     def _maybe_generate_auth_link(self, identifier: str, connection_name: Optional[str], error_str: str) -> None:
         """If the error looks like an expired/revoked token, generate and log a

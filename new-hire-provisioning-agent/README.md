@@ -84,7 +84,7 @@ cp .env.example .env
 Fill in `.env`:
 
 1. **Scalekit credentials** -- from your Scalekit dashboard.
-2. **Connections** -- in the Scalekit dashboard (AgentKit > Connections), connect Deel, Notion, a Slack MCP connection, and Google Workspace (DWD). Copy each connection's exact name into `.env` (`DEEL_CONNECTOR`, `NOTION_CONNECTOR`, etc.) -- these are workspace-specific, not generic labels.
+2. **Connections** -- in the Scalekit dashboard (AgentKit > Connections), add Deel MCP (`deelmcp`), Notion MCP (`notionmcp`), Slack MCP (`slackmcp`) and, optionally, Google Workspace (DWD) (`googledwd`). The Connection Name is the name you give each connection; the defaults are the connectors' own names. If you name one differently, set it in `.env` (`DEEL_CONNECTOR`, `NOTION_CONNECTOR`, etc.).
    - **Notion**: share your onboarding-docs hub page with your integration first (page's "..." menu > Connections).
    - **Slack**: invite the connected bot into your welcome channel if it isn't already a member.
    - **Google Workspace**: see [Google Workspace setup](#google-workspace-setup) below -- it needs two things most guides skip.
@@ -119,7 +119,7 @@ If Google Workspace isn't set up yet, this step just logs a warning and skips --
 | `SCALEKIT_ENVIRONMENT_URL` / `SCALEKIT_CLIENT_ID` / `SCALEKIT_CLIENT_SECRET` | Your Scalekit credentials |
 | `DEEL_USER` / `NOTION_USER` / `SLACK_USER` | Identity used to authorize each connector |
 | `GOOGLE_WORKSPACE_USER` | Must be a real Super Admin -- see above |
-| `*_CONNECTOR` | Exact connection name from your Scalekit dashboard |
+| `*_CONNECTOR` | The Connection Name, if you didn't use the default (`deelmcp`, `notionmcp`, `slackmcp`, `googledwd`) |
 | `HR_ADMIN_EMAIL` | Label only, shown in logs |
 | `NEW_HIRE_MODE` | `create` or `scan` |
 | `NEW_HIRE_*` | Hire details, required in `create` mode only -- see `.env.example` |

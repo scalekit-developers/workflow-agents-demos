@@ -442,6 +442,24 @@ def load_pr_linear_links() -> dict:
 def run_forever() -> None:
     """Run the polling loop indefinitely, posting a daily digest once per calendar day."""
     log.info("DevOps poller started (Scalekit-only). Press Ctrl+C to stop.")
+
+    # Check every connection before polling, so each one that isn't ACTIVE
+    # prints its own link (or a missing-connection message) in a single run.
+    try:
+        conn = get_connector()
+    except Exception as e:
+        log.error("Could not create the Scalekit client (check the SCALEKIT_ values in .env): %s", " ".join(str(e).split()))
+        sys.exit(1)
+    checks = [
+        (Settings.GITHUB_CONNECTION_NAME, GITHUB_IDENTIFIER),
+        (Settings.LINEAR_CONNECTION_NAME, LINEAR_IDENTIFIER),
+        (Settings.SLACK_CONNECTION_NAME, SLACK_IDENTIFIER),
+    ]
+    results = [conn.check_auth(name, identifier) for name, identifier in checks]
+    if not all(results):
+        log.error("Stopping: authorize each connection above (or add it in the dashboard), then run again.")
+        sys.exit(1)
+
     last_digest_day = None
 
     while True:

@@ -10,9 +10,9 @@
 
 The agent runs a single pipeline per configured engineer, on each invocation:
 
-1. Checks that all four connectors (GitHub, GitLab, Jira, Slack) are authorized via Scalekit for that engineer.
+1. Before any tool call, checks that all four connectors (GitHub, GitLab, Jira, Slack) are authorized via Scalekit for every configured engineer, and stops if any isn't.
 2. Fetches open GitHub PRs authored by or assigned to the engineer, across their repos.
-3. Fetches open GitLab MRs assigned to the engineer, and the latest pipeline status per source branch.
+3. Fetches open GitLab MRs (the 100 most recently updated; with `GITLAB_USER_ID` set, only those assigned to the engineer), and the latest pipeline status per source branch.
 4. Queries Jira with `assignee = currentUser()` — this resolves to the engineer, not a bot, because the OAuth token is theirs.
 5. Synthesises a standup digest with an LLM (OpenRouter) from that live data. There is no rule-based or template fallback — if the LLM call fails, the run fails loudly for that engineer instead of posting degraded content.
 6. Posts the digest to the engineer's Slack DM via `slack_send_message`, sent as them — not as a bot.
@@ -80,7 +80,7 @@ Go to [app.scalekit.com](https://app.scalekit.com) → AgentKit → Connections 
 
 Copy your API credentials from Settings → API Credentials.
 
-> **Connector name suffix:** Scalekit may append a random suffix when you create a connector (e.g. `slack-sKfekCVz`). Copy the exact name from the dashboard and set it in `.env`. A mismatch causes `execute_tool()` calls to fail.
+> **Connection Name:** the name you give each connection is the one the code passes. The defaults are `github`, `gitlab`, `jira` and `slack`; if you name a connection differently, set its `*_CONNECTOR` variable in `.env`. A mismatch stops the run with a "Connection '…' not found" line.
 
 ### 2. Configure environment
 
@@ -99,7 +99,7 @@ pip install -r requirements.txt
 python run_flow.py
 ```
 
-On the first run, any connector that is not yet authorized will print a magic link. Open it in a browser, complete OAuth, press Enter. Every run after that goes straight through.
+On the first run, every connector that is not yet authorized prints an authorization link. In a terminal, open it, complete OAuth and press Enter; the run checks again and carries on. Without a terminal (cron, a coding agent), the run prints every link and exits with code 1 before any tool call: authorize each one, then run again. Every run after that goes straight through.
 
 ---
 
@@ -108,13 +108,13 @@ On the first run, any connector that is not yet authorized will print a magic li
 ```
 14:23:06 | INFO     | ▶  Engineering Context Agent — 2026-07-01 09:00 UTC
 14:23:06 | INFO     |    Engineers: 1
-14:23:06 | INFO     | ────────────────────────────────────────────────────────
-14:23:06 | INFO     |   Engineer: Alice  (id=eng_alice_123)
 14:23:06 | INFO     |   Step 0: Checking connector auth
 14:23:07 | INFO     | ✔  github (eng_alice_123) — ACTIVE
 14:23:07 | INFO     | ✔  gitlab (eng_alice_123) — ACTIVE
 14:23:08 | INFO     | ✔  jira (eng_alice_123) — ACTIVE
 14:23:08 | INFO     | ✔  slack (eng_alice_123) — ACTIVE
+14:23:08 | INFO     | ────────────────────────────────────────────────────────
+14:23:08 | INFO     |   Engineer: Alice  (id=eng_alice_123)
 14:23:08 | INFO     |   Step 1: Fetching GitHub PRs
 14:23:09 | INFO     |     Found 2 open PR(s) across 2 repo(s)
 14:23:09 | INFO     |       #42 Fix auth token refresh bug
@@ -148,7 +148,7 @@ To run for multiple engineers at once, set `ENGINEERS` in `.env` as a JSON array
 ENGINEERS="[{\"id\":\"eng_alice_123\",\"name\":\"Alice\",\"github_username\":\"alice\",\"github_repos\":[\"acme-corp/api-gateway\",\"acme-corp/auth-service\"],\"github_org\":\"acme-corp\",\"gitlab_project_path\":\"acme-corp%2Fpayment-service\",\"gitlab_user_id\":\"12345678\",\"slack_user_id\":\"U0XXXXXXXXX\"},{\"id\":\"eng_bob_456\",\"name\":\"Bob\",\"github_username\":\"bob\",\"github_repos\":[\"acme-corp/frontend\"],\"github_org\":\"acme-corp\",\"gitlab_project_path\":\"acme-corp%2Ffrontend\",\"gitlab_user_id\":\"87654321\",\"slack_user_id\":\"U1YYYYYYYYY\"}]"
 ```
 
-Each engineer's four connectors are authorized independently. When you add a new engineer, the agent prints their four magic links on the first run — they can complete auth from any browser. If set, `ENGINEERS` takes priority over the single-engineer vars below.
+Each engineer's four connectors are authorized independently. When you add a new engineer, the agent prints their four authorization links on the first run — they can complete auth from any browser. If set, `ENGINEERS` takes priority over the single-engineer vars below.
 
 ---
 
@@ -185,7 +185,7 @@ Output is structured, colorized, and timestamped — every line is `HH:MM:SS | L
 | `SCALEKIT_CLIENT_ID` | Client ID from Scalekit Settings → API Credentials |
 | `SCALEKIT_CLIENT_SECRET` | Client secret from Scalekit Settings → API Credentials |
 | `OPENROUTER_API_KEY` | OpenRouter API key — required, digests are LLM-only, no fallback formatter |
-| `ENGINEER_ID` (or `ENGINEERS`) | Single-engineer ID, or a JSON array for multi-engineer mode |
+| `ENGINEER_IDENTIFIER` (or `ENGINEERS`) | Single-engineer ID, or a JSON array for multi-engineer mode |
 
 ### Single-engineer mode (used when `ENGINEERS` is not set)
 
@@ -217,8 +217,8 @@ Output is structured, colorized, and timestamped — every line is `HH:MM:SS | L
 | Error | Cause | Fix |
 |---|---|---|
 | `ValueError: Missing required env vars` | One or more required vars not set in `.env` | Copy `.env.example` to `.env` and fill all values, including `OPENROUTER_API_KEY` |
-| Connector prints a magic link on startup | Account not yet authorized in Scalekit | Open the link in a browser, complete OAuth, press Enter |
-| `execute_tool()` fails with a connector error | Connector name in `.env` doesn't match the dashboard | Check the exact connector name (including any random suffix) in app.scalekit.com |
+| Connector prints an authorization link on startup | Account not yet authorized in Scalekit | Open the link in a browser and complete OAuth, then press Enter (terminal) or run again (no terminal, exit code 1) |
+| `Connection '…' not found` | The Connection Name in `.env` doesn't match the dashboard | Add the connection with exactly that name in app.scalekit.com → AgentKit → Connections, or set its `*_CONNECTOR` variable to yours |
 | Jira returns no issues | `currentUser()` resolves to the token owner only | Confirm the engineer's Jira account has in-progress issues assigned to them, and that the connector is fully authorized |
 | GitLab pipeline status is `unknown` | No CI/CD configured, or the MR predates the first pipeline run | Expected — not an error |
 | `LLM digest failed: ... — no fallback, skipping this engineer` | `OPENROUTER_API_KEY` invalid, rate-limited, or OpenRouter is down | Check the key and OpenRouter status; there is intentionally no template fallback, so the digest is skipped for that engineer until the LLM call succeeds |

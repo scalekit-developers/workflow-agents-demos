@@ -144,14 +144,13 @@ def verify_deel_writable(deel: DeelConnector) -> None:
         deel.list_legal_entities()
     except ConnectorUnavailableError as e:
         raise ProvisioningError(
-            f"Deel (DeelMCP) is not configured in this Scalekit workspace: {e}\n"
-            f"Connect a Deel account under AgentKit > Connections in your "
-            f"Scalekit dashboard, then set DEEL_CONNECTOR to the exact "
-            f"connection name shown there."
+            f"Deel (DeelMCP) connection is missing ({e}). In the Scalekit dashboard, "
+            f"go to AgentKit → Connections and add it with the Connection Name in "
+            f"AGENTS.md (default deelmcp, or the one DEEL_CONNECTOR names)."
         ) from e
     except ConnectorError as e:
         raise ProvisioningError(
-            f"Cannot reach Deel: {e}\n"
+            f"Cannot reach Deel: {e}. "
             f"Confirm DEEL_CONNECTOR points at an ACTIVE Deel connection with "
             f"permission to create direct employees."
         ) from e
