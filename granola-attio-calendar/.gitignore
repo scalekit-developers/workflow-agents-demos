@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 *.pyo
 logs/
+
+# Left by the README prompt's setup (venv, agent skill install)
+.venv/
+.agents/
+skills-lock.json

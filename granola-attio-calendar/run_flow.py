@@ -118,6 +118,7 @@ CLAUDE_MODEL      = os.getenv("CLAUDE_MODEL", "claude-haiku-4-5-20251001")
 # ---------------------------------------------------------------------------
 
 from scalekit import ScalekitClient
+from scalekit.common.exceptions import ScalekitNotFoundException
 
 _sk_client: Optional[ScalekitClient] = None
 
@@ -205,6 +206,11 @@ def ensure_authorized(connector: str) -> None:
         else:
             log.info("%s  %s connected for %s", ICONS["done"], connector, identifier)
 
+    except ScalekitNotFoundException:
+        log.error("%s  Connection '%s' not found. In the Scalekit dashboard, go to AgentKit → Connections "
+                  "and add it with exactly that Connection Name — skipping", ICONS["error"], connector)
+        _unavailable.add(connector)
+
     except Exception as exc:
         log.error("%s  %s auth failed (%s: %s) — skipping",
                   ICONS["error"], connector, type(exc).__name__, exc)
@@ -258,7 +264,7 @@ def get_upcoming_external_meetings() -> list[dict]:
         page_data = _tool("googlecalendar", "googlecalendar_list_events", **kwargs)
         events_page = page_data.get("events") or page_data.get("items") or []
         all_events.extend(events_page)
-        page_token = page_data.get("nextPageToken")
+        page_token = page_data.get("next_page_token")
         if not page_token or not events_page:
             break
 
@@ -328,12 +334,13 @@ def get_granola_history(attendee_emails: list[str], company_name: str) \
         if not query:
             continue
         data = _tool(GRANOLA_CONNECTOR, "granolamcp_query_granola_meetings",
-                     query=query, limit=5)
+                     query=query)
         if not data:
             log.debug("%s  Granola: empty response for '%s'", ICONS["skip"], query)
             continue
 
-        raw_meetings = data.get("meetings") or data.get("results") or []
+        # The tool takes no limit: keep the five meetings the call used to ask for.
+        raw_meetings = (data.get("meetings") or data.get("results") or [])[:5]
 
         if not raw_meetings:
             # MCP content[] wrapper — check for no-data signal
@@ -610,6 +617,7 @@ def send_slack_brief(event: dict, brief: str, deal: dict, granola_notes: list[di
         tool_name="slack_send_message",
         identifier=CONNECTOR_USERS[SLACK_CONNECTOR],
         tool_input={"channel": SLACK_DM_USER, "text": message},
+        connection_name=SLACK_CONNECTOR,
     )
     ts = (result.data or {}).get("timestamp", "")
     log.info("%s  Brief sent for '%s' (ts=%s)", ICONS["slack"], event["title"], ts or "?")

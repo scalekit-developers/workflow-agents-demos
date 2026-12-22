@@ -9,7 +9,8 @@ environment env_20324953475777334 at build time -- not guessed:
   - salesforce_soql_execute(soql_query=...)            (SALESFORCE) -- flat dict,
     e.g. {"totalSize": N, "done": true, "records": [...]}. No MCP envelope.
   - salesforce_sobject_get / salesforce_sobject_update  (SALESFORCE) -- flat dict.
-  - slackmcp_slack_search_public_and_private(query=...) (SLACKMCP)  -- MCP envelope
+  - slackmcp_slack_search_public_and_private(natural_language_query=, keywords=)
+                                                        (SLACKMCP)  -- MCP envelope
     {"content": [{"type": "text", "text": "<json-string>"}]}, and the parsed
     inner JSON is itself {"results": "<markdown-formatted text blob>",
     "pagination_info": "..."}. There is no structured per-message array --
@@ -38,6 +39,8 @@ import json
 import logging
 import re
 from typing import Any, Dict, List, Optional
+
+from scalekit.common.exceptions import ScalekitNotFoundException
 
 logger = logging.getLogger(__name__)
 
@@ -87,6 +90,12 @@ class Connector:
                 identifier=self.identifier,
             )
             status = resp.connected_account.status
+        except ScalekitNotFoundException:
+            logger.error(
+                f"Connection '{self.connector_name}' not found. In the Scalekit dashboard, go to "
+                "AgentKit → Connections and add it with exactly that Connection Name."
+            )
+            return False
         except Exception as e:
             logger.error(f"Failed to check {self.connector_name} auth: {e}")
             return False
@@ -125,15 +134,12 @@ class SalesforceConnector(Connector):
     """
     Salesforce API operations -- opportunity context via SOQL.
 
-    connector_name must match the exact connection name shown in the Scalekit
-    dashboard (e.g. "salesforce-1"), not the generic "SALESFORCE" provider
-    label -- Scalekit auto-suffixes connection names per workspace, and
-    check_auth()'s get_or_create_connected_account call needs the exact name.
-    Verified live: calling with the bare provider label 404s
-    ("connection not found for the given key").
+    connector_name must match the Connection Name given to the connection in
+    the Scalekit dashboard (default "salesforce"); a name with no such
+    connection fails with "connection not found for the given key".
     """
 
-    def __init__(self, actions, identifier: str, connector_name: str = "salesforce-1"):
+    def __init__(self, actions, identifier: str, connector_name: str = "salesforce"):
         super().__init__(actions, connector_name, identifier)
 
     def run_soql(self, soql_query: str) -> List[Dict]:
@@ -193,10 +199,14 @@ class SlackConnector(Connector):
 
     def search_relevant_messages(self, keyword: str, limit: int = 20) -> str:
         """Search public + private channels for messages mentioning `keyword`. Returns raw text blob."""
+        # The tool has no `query` input: `keywords` holds exact phrases (AND'd),
+        # and `natural_language_query` reranks; `limit` is at most 20.
+        phrase = keyword.replace('"', "")
         data = self.execute_tool(
             "slackmcp_slack_search_public_and_private",
-            query=keyword,
-            limit=limit,
+            natural_language_query=f"messages about {phrase}",
+            keywords=[f'"{phrase}"'],
+            limit=min(limit, 20),
         ) or {}
         return data.get("results", "") or ""
 
@@ -231,8 +241,8 @@ class GoogleDriveConnector(Connector):
     """
     Google Drive API operations -- the deal room doc.
 
-    connector_name must match the exact connection name shown in the Scalekit
-    dashboard (e.g. "googledrive-9WdQ8yGN"), same caveat as SalesforceConnector.
+    connector_name must match the Connection Name given to the connection in
+    the Scalekit dashboard (default "googledrive").
 
     Known API gap (verified live, not assumed): GOOGLEDRIVE has no tool that
     reads or writes a Google Doc's actual body text. googledrive_export_file

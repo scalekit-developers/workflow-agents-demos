@@ -186,10 +186,8 @@ def main() -> int:
             all_active = False
 
     if not all_active:
-        logger.warning(
-            "Some connectors are not authorized. Proceeding anyway -- affected "
-            "steps will be skipped or fail with a clear error."
-        )
+        logger.error("Authorize the connectors above, then run again: python run_flow.py")
+        return 1
 
     if cfg.polling_mode:
         logger.info(

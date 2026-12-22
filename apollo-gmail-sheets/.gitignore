@@ -3,3 +3,8 @@ prospects_output.csv
 __pycache__/
 *.pyc
 .DS_Store
+
+# Left by the README prompt's setup (venv, agent skill install)
+.venv/
+.agents/
+skills-lock.json
